@@ -12,7 +12,7 @@
     --danger: #dc2626; --danger-soft: #fef2f2; --warning: #d97706; --warning-soft: #fffbeb;
     --mark-bg: #fef08a; --mark-text: #854d0e;
     --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
-    --radius: 10px; --sidebar-w: 286px; --header-h: 56px;
+    --radius: 10px; --sidebar-w: 296px; --header-h: 56px;
   }
   body.theme-dark {
     --bg: #0f172a; --surface: #1e293b; --surface-2: #162032; --border: #334155;
@@ -64,7 +64,7 @@
   .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 12px; height: calc(100vh - var(--header-h)); position: sticky; top: var(--header-h); overflow-y: auto; }
   .sidebar-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
   .sidebar-section-title { font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 0 6px 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .nav-list { display: flex; flex-direction: column; gap: 3px; }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
   .nav-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 9px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text); transition: background .15s; border: 1px solid transparent; }
   .nav-item:hover { background: var(--surface-2); }
   .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; border-color: rgba(37,99,235,.18); }
@@ -72,23 +72,30 @@
   .nav-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav-item-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
 
-  /* 章节折叠树样式 */
+  /* 多级章节折叠树样式 */
+  .tree-book { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+  .tree-book-header { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); transition: all .15s; }
+  .tree-book-header:hover { border-color: var(--primary); }
+  .tree-book-header.active { background: var(--primary-soft); color: var(--primary); border-color: rgba(37,99,235,.32); }
+  .tree-book-body { display: flex; flex-direction: column; gap: 4px; padding-left: 8px; }
+  .tree-book-body.collapsed { display: none; }
+
   .tree-group { display: flex; flex-direction: column; gap: 2px; }
-  .tree-parent { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); transition: all .15s; }
-  .tree-parent:hover { border-color: var(--primary); }
+  .tree-parent { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border); transition: all .15s; }
+  .tree-parent:hover { border-color: var(--primary); background: var(--surface-2); }
   .tree-parent.active { background: var(--primary-soft); color: var(--primary); border-color: rgba(37,99,235,.28); }
-  .tree-arrow { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 11px; color: var(--text-muted); flex-shrink: 0; transition: transform .15s; }
-  .tree-arrow:hover { background: rgba(0,0,0,.06); }
+  .tree-arrow { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; transition: transform .15s; }
+  .tree-arrow:hover { background: rgba(100,116,139,.14); color: var(--text); }
   .tree-arrow.collapsed { transform: rotate(-90deg); }
-  .tree-children { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 1.5px dashed var(--border); margin-left: 11px; margin-top: 2px; }
+  .tree-children { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 1.5px dashed var(--border); margin-left: 11px; margin-top: 2px; }
   .tree-children.collapsed { display: none; }
   .tree-child-item { padding: 6px 8px; font-size: 12.5px; }
 
   .badge { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); flex-shrink: 0; }
-  .nav-item.active .badge, .tree-parent.active .badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-item.active .badge, .tree-parent.active .badge, .tree-book-header.active .badge { background: var(--primary); color: #fff; border-color: var(--primary); }
   .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
   .chapter-del { opacity: 0; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 12px; flex-shrink: 0; }
-  .nav-item:hover .chapter-del, .tree-parent:hover .chapter-del { opacity: 1; }
+  .nav-item:hover .chapter-del, .tree-parent:hover .chapter-del, .tree-book-header:hover .chapter-del { opacity: 1; }
   .chapter-del:hover { color: var(--danger); background: var(--danger-soft); }
   .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 45; }
 
@@ -210,7 +217,6 @@
   .status-mini.in { background: var(--danger-soft); color: var(--danger); }
   .status-mini.out { background: var(--success-soft); color: var(--success); }
 
-  /* AI 报告 Markdown 排版渲染 */
   .report-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
   .report-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
   .md-render { font-size: 14px; line-height: 1.75; word-break: break-word; }
@@ -223,7 +229,6 @@
   .md-render th { background: var(--surface-2); font-weight: 700; }
   .md-render blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--primary); background: var(--surface-2); color: var(--text-muted); }
 
-  /* 拖拽导入提示遮罩 */
   .drop-overlay { position: fixed; inset: 0; background: rgba(37,99,235,.16); border: 3px dashed var(--primary); z-index: 90; display: none; align-items: center; justify-content: center; pointer-events: none; }
   .drop-overlay.show { display: flex; }
   .drop-badge { background: var(--surface); color: var(--primary); padding: 16px 28px; border-radius: 12px; font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
@@ -236,7 +241,7 @@
 
   @media (max-width: 820px) {
     .menu-btn { display: inline-flex; }
-    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 50; transform: translateX(-100%); transition: transform .22s; width: 286px; padding-top: 16px; }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 50; transform: translateX(-100%); transition: transform .22s; width: 296px; padding-top: 16px; }
     .sidebar.open { transform: translateX(0); }
     .sidebar-backdrop.open { display: block; }
     .main { padding: 12px 12px 36px; }
@@ -289,7 +294,7 @@
     <div>
       <div class="sidebar-section-title">
         <span>章节 / 专题目录</span>
-        <button class="btn btn-xs btn-ghost" id="toggleAllChaptersBtn" title="全部展开或折叠">折叠全部</button>
+        <button class="btn btn-xs btn-ghost" id="toggleAllChaptersBtn" title="按章折叠或展开全部专题">折叠各章</button>
       </div>
       <div class="nav-list" id="chapterNav"></div>
     </div>
@@ -407,7 +412,7 @@
       <p style="margin:0;font-size:13px;color:var(--text-muted);">
         直接把 AI 生成的 JSON 题库数组粘贴到下方（无需手动存成文件），导入后会自动按<strong>章节名称、题型（单选→多选→案例）和题号顺序</strong>智能归类排序。
       </p>
-      <textarea class="case-textarea" id="pasteJsonArea" style="min-height:200px;font-family:monospace;font-size:12.5px;" placeholder='[{"id":"ch1_01","chapter":"第一章 机电工程技术 - 1.1 常用材料","type":"single","question":"...","options":["A. ..."],"answer":["A"],"analysis":"..."}]'></textarea>
+      <textarea class="case-textarea" id="pasteJsonArea" style="min-height:200px;font-family:monospace;font-size:12.5px;" placeholder='[{"id":"FG_C1S1_001","chapter":"2026年一建法规必刷题-第1章专题1 建设工程法律基础","type":"single","question":"...","options":["A. ..."],"answer":["A"],"analysis":"..."}]'></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn" onclick="closeModal('pasteModal')">取消</button>
         <button class="btn btn-primary" id="confirmPasteImportBtn">确认导入并自动排序</button>
@@ -473,7 +478,7 @@
   const SAMPLE_QUESTIONS = [
     {
       id: 'sample_ch1_01',
-      chapter: '第一章 机电工程技术 - 1.1 常用材料',
+      chapter: '2026年一建机电必刷题-第1章专题1 常用材料',
       type: 'single',
       question: '1. 下列有色金属材料中，属于重金属的是（ ）。',
       options: ['A. 铝及铝合金', 'B. 镁及镁合金', 'C. 铜及铜合金', 'D. 钛及钛合金'],
@@ -482,7 +487,7 @@
     },
     {
       id: 'sample_ch1_02',
-      chapter: '第一章 机电工程技术 - 1.2 建筑电气技术',
+      chapter: '2026年一建机电必刷题-第1章专题2 建筑电气技术',
       type: 'multiple',
       question: '2. 下列关于建筑电气防雷与接地施工技术要求的说法，正确的有（ ）。',
       options: [
@@ -497,7 +502,7 @@
     },
     {
       id: 'sample_2025_case01',
-      chapter: '2025年真题汇编 - 案例分析专项',
+      chapter: '2026年一建机电必刷题-第2章专题1 案例分析专项',
       type: 'case',
       question: '【背景资料】监理巡检发现：\n1）冷冻水干管穿楼板处直接用水泥砂浆封堵；\n2）屋面冷却塔未做防雷接地连接；\n3）通风管道安装完毕后直接进行保温施工。\n\n【问题】分别指出上述 3 处做法的不妥之处，并写出正确做法。',
       options: [],
@@ -517,16 +522,15 @@
     wrongStats: {},
     wrongRemoveRule: 1,
     favoriteIds: [],
-    aiReports: [],        // [{ id, title, createdAt, content }]
-    collapsedGroups: {},  // { [groupName]: true }
-    allChaptersCollapsed: false,
+    aiReports: [],
+    collapsedGroups: {},  // { [nodeKey]: true } 支持 book:<name> 与 chap:<book>::<chap> 独立折叠
     cloudSync: { token: '', gistId: '', autoSync: true, lastSyncAt: '' },
     theme: 'default',
     lastPos: {}
   };
 
   let ui = {
-    scope: 'all',         // 'all' | 'wrong' | 'favorite' | 'chapter:<full>' | 'group:<parent>'
+    scope: 'all',         // 'all' | 'wrong' | 'favorite' | 'book:<book>' | 'chap:<book>::<chap>' | 'chapter:<full>'
     mode: 'practice',
     typeFilter: 'all',
     onlyHistWrong: false,
@@ -540,7 +544,7 @@
     wrongKeywordFilter: '',
     wrongSessionRecords: {},
     pendingRemoveIds: new Set(),
-    diagMode: 'history',  // 'history' | 'active' | 'reports'
+    diagMode: 'history',
     exam: { active: false, finished: false, questions: [], answers: {}, index: 0, remainSec: 0, timerId: null, scoreInfo: null }
   };
 
@@ -552,6 +556,63 @@
     el.classList.add('show');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ================= 智能多级章节解析（支持书名 -> 第X章 -> 专题X） ================= */
+  function parseChapterPath(rawChapter) {
+    const s = String(rawChapter || '未分类题库').trim();
+    // 拆分分隔符：支持无空格的 "-"（如 "2026年一建法规必刷题-第1章专题1 建设工程法律基础"）及 " - " / " — " / "/" / "::" / "：" / ">"
+    const parts = s
+      .split(/\s*(?:\s+-\s+|\s+—\s+|\/|::|：|>)\s*|(?<=[^\d\s])-(?=[^\d\s])/)
+      .map(p => p.trim())
+      .filter(Boolean);
+
+    if (parts.length >= 3) {
+      return {
+        book: parts[0],
+        chapter: parts[1],
+        topic: parts.slice(2).join(' - '),
+        full: s
+      };
+    }
+
+    if (parts.length === 2) {
+      const [p0, p1] = parts;
+      // 匹配 "第1章专题1 建设工程法律基础" 或 "第1章 建设工程法律基础"
+      const chMatch = p1.match(/^(第[零一二三四五六七八九十百\d]+[章篇部分])\s*(.+)$/);
+      if (chMatch) {
+        return {
+          book: p0,
+          chapter: chMatch[1].trim(),
+          topic: chMatch[2].trim(),
+          full: s
+        };
+      }
+      // 匹配 "第一章 机电工程技术 - 1.1 常用材料"
+      return {
+        book: null,
+        chapter: p0,
+        topic: p1,
+        full: s
+      };
+    }
+
+    const singleChMatch = s.match(/^(第[零一二三四五六七八九十百\d]+[章篇部分])\s*(.+)$/);
+    if (singleChMatch) {
+      return {
+        book: null,
+        chapter: singleChMatch[1].trim(),
+        topic: singleChMatch[2].trim(),
+        full: s
+      };
+    }
+
+    return {
+      book: null,
+      chapter: null,
+      topic: s,
+      full: s
+    };
   }
 
   /* ================= 智能归类与自然排序核心算法 ================= */
@@ -573,10 +634,8 @@
   }
 
   function extractQuestionOrderNum(q) {
-    // 1. 优先提取题干开头的数字编号，如 "12. " 或 "12、" 或 "（12）"
     const stemMatch = String(q.question || '').trim().match(/^(?:[\(（\[【]?\s*(\d{1,4})\s*[\)）\]】\.\、\s])/);
     if (stemMatch) return parseInt(stemMatch[1], 10);
-    // 2. 其次提取 id 末尾的数字编号，如 "ch1_012" -> 12
     const idMatch = String(q.id || '').match(/(\d{1,5})(?!.*\d)/);
     if (idMatch) return parseInt(idMatch[1], 10);
     return 999999;
@@ -602,14 +661,6 @@
     });
   }
 
-  // 解析章节父子层级（如 "第一章 机电工程技术 - 1.1 常用材料" -> parent: "第一章 机电工程技术", child: "1.1 常用材料"）
-  function parseChapterHierarchy(chName) {
-    const s = String(chName || '未分类题库').trim();
-    const m = s.match(/^(.+?)\s*(?:\s+-\s+|\s+—\s+|\/|::|：| > )\s*(.+)$/);
-    if (m) return { parent: m[1].trim(), child: m[2].trim(), full: s };
-    return { parent: null, child: s, full: s };
-  }
-
   /* ================= 本地存储与自动云同步触发 ================= */
   let autoSyncTimer = null;
 
@@ -622,9 +673,7 @@
     if (!skipCloudTrigger && state.cloudSync && state.cloudSync.token && state.cloudSync.gistId && state.cloudSync.autoSync) {
       clearTimeout(autoSyncTimer);
       updateCloudDot('syncing');
-      autoSyncTimer = setTimeout(() => {
-        pushToCloud(true);
-      }, 2500);
+      autoSyncTimer = setTimeout(() => { pushToCloud(true); }, 2500);
     }
   }
 
@@ -860,7 +909,7 @@
         <div class="case-box-title">首次配置（免费 GitHub Gist 云存储）</div>
         <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
           1. 登录 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → 生成一个勾选 <code>gist</code> 权限的 Token；<br>
-          2. 粘贴到下方并点击“保存并创建云端存档”即可。
+          2. 粘贴到下方并点击“保存并立即上传同步”即可。
         </p>
         <div class="form-row">
           <label>GitHub Token（仅保存在你自己的设备本地）</label>
@@ -982,7 +1031,7 @@
     return hits >= Math.max(1, Math.ceil(kws.length * 0.25));
   }
 
-  /* ================= 章节树与筛选 ================= */
+  /* ================= 三级章节目录树（科目 -> 第X章 -> 专题X） ================= */
   function getChapterTree() {
     const leafMap = new Map();
     state.questions.forEach(q => {
@@ -993,27 +1042,71 @@
       if (state.records[q.id] && state.records[q.id].isCorrect != null) item.done++;
     });
 
-    const leaves = Array.from(leafMap.values());
-    // 统计哪些 parent 有多条子章节或明确使用了分级分隔符
-    const parentGroups = new Map();
-    const standalone = [];
+    const allLeaves = Array.from(leafMap.values());
+    const bookMap = new Map();       // bookName -> { book, total, done, chapters: Map<chapName, { chapter, key, total, done, topics: [] }> }
+    const topChapters = new Map();   // chapName -> { chapter, key, total, done, topics: [] } (无书名前缀的章)
+    const standalone = [];           // 无章节结构的独立条目
 
-    leaves.forEach(leaf => {
-      const parsed = parseChapterHierarchy(leaf.name);
-      if (parsed.parent) {
-        if (!parentGroups.has(parsed.parent)) {
-          parentGroups.set(parsed.parent, { parent: parsed.parent, total: 0, done: 0, children: [] });
+    allLeaves.forEach(leaf => {
+      const parsed = parseChapterPath(leaf.name);
+      if (parsed.book && parsed.chapter) {
+        if (!bookMap.has(parsed.book)) {
+          bookMap.set(parsed.book, { book: parsed.book, total: 0, done: 0, chapters: new Map() });
         }
-        const g = parentGroups.get(parsed.parent);
-        g.total += leaf.total;
-        g.done += leaf.done;
-        g.children.push(Object.assign({}, leaf, { shortName: parsed.child }));
+        const bObj = bookMap.get(parsed.book);
+        bObj.total += leaf.total;
+        bObj.done += leaf.done;
+
+        if (!bObj.chapters.has(parsed.chapter)) {
+          bObj.chapters.set(parsed.chapter, {
+            chapter: parsed.chapter,
+            key: `chap:${parsed.book}::${parsed.chapter}`,
+            total: 0,
+            done: 0,
+            topics: []
+          });
+        }
+        const cObj = bObj.chapters.get(parsed.chapter);
+        cObj.total += leaf.total;
+        cObj.done += leaf.done;
+        cObj.topics.push(Object.assign({}, leaf, { shortName: parsed.topic }));
+      } else if (parsed.chapter) {
+        if (!topChapters.has(parsed.chapter)) {
+          topChapters.set(parsed.chapter, {
+            chapter: parsed.chapter,
+            key: `chap::__ROOT__::${parsed.chapter}`,
+            total: 0,
+            done: 0,
+            topics: []
+          });
+        }
+        const cObj = topChapters.get(parsed.chapter);
+        cObj.total += leaf.total;
+        cObj.done += leaf.done;
+        cObj.topics.push(Object.assign({}, leaf, { shortName: parsed.topic }));
       } else {
         standalone.push(leaf);
       }
     });
 
-    return { groups: Array.from(parentGroups.values()), standalone, allLeaves: leaves };
+    const books = Array.from(bookMap.values()).map(b => ({
+      book: b.book,
+      total: b.total,
+      done: b.done,
+      chapters: Array.from(b.chapters.values())
+    }));
+
+    const allChapterKeys = [];
+    books.forEach(b => b.chapters.forEach(c => allChapterKeys.push(c.key)));
+    topChapters.forEach(c => allChapterKeys.push(c.key));
+
+    return {
+      books,
+      topChapters: Array.from(topChapters.values()),
+      standalone,
+      allLeaves,
+      allChapterKeys
+    };
   }
 
   function getHistoryWrongCount() {
@@ -1042,9 +1135,19 @@
       } else if (ui.scope.startsWith('chapter:')) {
         const ch = ui.scope.slice(8);
         list = list.filter(q => (q.chapter || '未分类题库') === ch);
-      } else if (ui.scope.startsWith('group:')) {
-        const grp = ui.scope.slice(6);
-        list = list.filter(q => parseChapterHierarchy(q.chapter || '未分类题库').parent === grp);
+      } else if (ui.scope.startsWith('book:')) {
+        const bk = ui.scope.slice(5);
+        list = list.filter(q => parseChapterPath(q.chapter || '未分类题库').book === bk);
+      } else if (ui.scope.startsWith('chap:')) {
+        const rest = ui.scope.slice(5);
+        const sepIdx = rest.indexOf('::');
+        const targetBook = rest.slice(0, sepIdx);
+        const targetChap = rest.slice(sepIdx + 2);
+        list = list.filter(q => {
+          const p = parseChapterPath(q.chapter || '未分类题库');
+          const bMatch = targetBook === '__ROOT__' ? !p.book : p.book === targetBook;
+          return bMatch && p.chapter === targetChap;
+        });
       }
       if (ui.onlyHistWrong) list = list.filter(q => (state.wrongStats[q.id]?.count || 0) > 0);
       if (ui.normalSort === 'freq') {
@@ -1078,7 +1181,40 @@
     }
   }
 
-  /* ================= 侧边栏渲染（含可折叠章节目录） ================= */
+  /* ================= 侧边栏渲染（独立按章折叠，清晰区分第1章/第2章/专题） ================= */
+  function renderChapterNodeHtml(cObj) {
+    const isCollapsed = Boolean(state.collapsedGroups[cObj.key]);
+    const isChapActive = ui.scope === cObj.key;
+    const topicsHtml = cObj.topics.map(tp => {
+      const tpScope = 'chapter:' + tp.name;
+      return `
+        <div class="nav-item tree-child-item ${ui.scope === tpScope ? 'active' : ''}" data-scope="${esc(tpScope)}">
+          <div class="nav-item-main">
+            <span class="nav-item-title" title="${esc(tp.name)}">${esc(tp.shortName)}</span>
+            <span class="nav-item-sub">已刷 ${tp.done} / ${tp.total}</span>
+          </div>
+          <button class="chapter-del" data-del-chapter="${esc(tp.name)}" title="删除该专题">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="tree-group">
+        <div class="tree-parent ${isChapActive ? 'active' : ''}" data-scope="${esc(cObj.key)}">
+          <span class="tree-arrow ${isCollapsed ? 'collapsed' : ''}" data-toggle-node="${esc(cObj.key)}" title="展开/折叠本章节">▾</span>
+          <div class="nav-item-main">
+            <span class="nav-item-title" title="${esc(cObj.chapter)}">${esc(cObj.chapter)}</span>
+            <span class="nav-item-sub">${cObj.topics.length} 个专题 · 已刷 ${cObj.done}/${cObj.total}</span>
+          </div>
+          <button class="chapter-del" data-del-chap-key="${esc(cObj.key)}" title="删除整章">✕</button>
+        </div>
+        <div class="tree-children ${isCollapsed ? 'collapsed' : ''}">
+          ${topicsHtml}
+        </div>
+      </div>
+    `;
+  }
+
   function renderSidebar() {
     const total = state.questions.length;
     const doneCount = Object.values(state.records).filter(r => r && r.isCorrect != null).length;
@@ -1111,11 +1247,9 @@
 
     const tree = getChapterTree();
     const toggleBtn = document.getElementById('toggleAllChaptersBtn');
-    const hasAnyGroup = tree.groups.length > 0;
-    const allCollapsed = hasAnyGroup
-      ? tree.groups.every(g => state.collapsedGroups[g.parent])
-      : Boolean(state.allChaptersCollapsed);
-    toggleBtn.textContent = allCollapsed ? '展开全部' : '折叠全部';
+    const allChapCollapsed = tree.allChapterKeys.length > 0 && tree.allChapterKeys.every(k => state.collapsedGroups[k]);
+    toggleBtn.textContent = allChapCollapsed ? '展开各章' : '折叠各章';
+    toggleBtn.style.display = tree.allChapterKeys.length > 0 ? 'inline-flex' : 'none';
 
     const chContainer = document.getElementById('chapterNav');
     if (!tree.allLeaves.length) {
@@ -1124,60 +1258,49 @@
     }
 
     let html = '';
-    // 1. 渲染分级可折叠章节组
-    tree.groups.forEach(g => {
-      const isCollapsed = Boolean(state.collapsedGroups[g.parent]);
-      const groupScope = 'group:' + g.parent;
-      const isGroupActive = ui.scope === groupScope;
-      const childrenHtml = g.children.map(ch => {
-        const chScope = 'chapter:' + ch.name;
-        return `
-          <div class="nav-item tree-child-item ${ui.scope === chScope ? 'active' : ''}" data-scope="${esc(chScope)}">
-            <div class="nav-item-main">
-              <span class="nav-item-title" title="${esc(ch.name)}">${esc(ch.shortName)}</span>
-              <span class="nav-item-sub">${ch.done}/${ch.total}</span>
-            </div>
-            <button class="chapter-del" data-del-chapter="${esc(ch.name)}" title="删除该小节">✕</button>
-          </div>
-        `;
-      }).join('');
+
+    // 1. 渲染按科目/题库书名归类的三级目录（科目 -> 第1章/第2章 -> 专题）
+    tree.books.forEach(b => {
+      const bookNodeKey = 'book:' + b.book;
+      const isBookCollapsed = Boolean(state.collapsedGroups[bookNodeKey]);
+      const isBookActive = ui.scope === bookNodeKey;
+      const chaptersHtml = b.chapters.map(cObj => renderChapterNodeHtml(cObj)).join('');
 
       html += `
-        <div class="tree-group">
-          <div class="tree-parent ${isGroupActive ? 'active' : ''}" data-scope="${esc(groupScope)}">
-            <span class="tree-arrow ${isCollapsed ? 'collapsed' : ''}" data-toggle-group="${esc(g.parent)}" title="展开/折叠子章节">▾</span>
+        <div class="tree-book">
+          <div class="tree-book-header ${isBookActive ? 'active' : ''}" data-scope="${esc(bookNodeKey)}">
+            <span class="tree-arrow ${isBookCollapsed ? 'collapsed' : ''}" data-toggle-node="${esc(bookNodeKey)}" title="展开/折叠整个题库">▾</span>
             <div class="nav-item-main">
-              <span class="nav-item-title" title="${esc(g.parent)}">${esc(g.parent)}</span>
-              <span class="nav-item-sub">共 ${g.children.length} 节 · 已刷 ${g.done}/${g.total}</span>
+              <span class="nav-item-title" title="${esc(b.book)}">📘 ${esc(b.book)}</span>
+              <span class="nav-item-sub">共 ${b.chapters.length} 章 · 已刷 ${b.done}/${b.total}</span>
             </div>
-            <button class="chapter-del" data-del-group="${esc(g.parent)}" title="删除整个章节组">✕</button>
+            <button class="chapter-del" data-del-book="${esc(b.book)}" title="删除整本该题库">✕</button>
           </div>
-          <div class="tree-children ${isCollapsed ? 'collapsed' : ''}">
-            ${childrenHtml}
+          <div class="tree-book-body ${isBookCollapsed ? 'collapsed' : ''}">
+            ${chaptersHtml}
           </div>
         </div>
       `;
     });
 
-    // 2. 渲染无二级分隔符的独立章节（受“折叠全部”控制）
-    if (tree.standalone.length) {
-      if (state.allChaptersCollapsed) {
-        html += `<div style="padding:8px;font-size:12px;color:var(--text-muted);text-align:center;">已折叠 ${tree.standalone.length} 个独立章节（点击右上角“展开全部”）</div>`;
-      } else {
-        html += tree.standalone.map(ch => {
-          const scopeVal = 'chapter:' + ch.name;
-          return `
-            <div class="nav-item ${ui.scope === scopeVal ? 'active' : ''}" data-scope="${esc(scopeVal)}">
-              <div class="nav-item-main">
-                <span class="nav-item-title" title="${esc(ch.name)}">${esc(ch.name)}</span>
-                <span class="nav-item-sub">已刷 ${ch.done} / ${ch.total}</span>
-              </div>
-              <button class="chapter-del" data-del-chapter="${esc(ch.name)}" title="删除该分类">✕</button>
-            </div>
-          `;
-        }).join('');
-      }
-    }
+    // 2. 渲染无书名前缀的二级章节（第X章 -> 专题）
+    tree.topChapters.forEach(cObj => {
+      html += renderChapterNodeHtml(cObj);
+    });
+
+    // 3. 渲染独立章节
+    tree.standalone.forEach(ch => {
+      const scopeVal = 'chapter:' + ch.name;
+      html += `
+        <div class="nav-item ${ui.scope === scopeVal ? 'active' : ''}" data-scope="${esc(scopeVal)}">
+          <div class="nav-item-main">
+            <span class="nav-item-title" title="${esc(ch.name)}">${esc(ch.name)}</span>
+            <span class="nav-item-sub">已刷 ${ch.done} / ${ch.total}</span>
+          </div>
+          <button class="chapter-del" data-del-chapter="${esc(ch.name)}" title="删除该分类">✕</button>
+        </div>
+      `;
+    });
 
     chContainer.innerHTML = html;
   }
@@ -1510,7 +1633,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ================= 轻量 Markdown 渲染器（用于 AI 诊断报告阅读） ================= */
+  /* ================= 轻量 Markdown 渲染器 ================= */
   function renderSimpleMarkdown(mdText) {
     const lines = String(mdText || '').replace(/\r\n/g, '\n').split('\n');
     let html = '';
@@ -1527,7 +1650,6 @@
       html += '<table>';
       tableRows.forEach((rowStr, idx) => {
         const cells = rowStr.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
-        // 跳过分隔线 |---|---|
         if (idx === 1 && cells.every(c => /^[:\-]+$/.test(c))) return;
         const tag = idx === 0 ? 'th' : 'td';
         html += '<tr>' + cells.map(c => `<${tag}>${inlineMd(c)}</${tag}>`).join('') + '</tr>';
@@ -1542,24 +1664,15 @@
     for (const rawLine of lines) {
       const line = rawLine.trim();
       if (line.startsWith('|') && line.endsWith('|')) {
-        closeLists();
-        tableRows.push(line);
-        continue;
+        closeLists(); tableRows.push(line); continue;
       } else {
         flushTable();
       }
-
-      if (!line) {
-        closeLists();
-        continue;
-      }
+      if (!line) { closeLists(); continue; }
       if (/^#{1,4}\s+/.test(line)) {
-        closeLists();
-        const title = line.replace(/^#{1,4}\s+/, '');
-        html += `<h3>${inlineMd(title)}</h3>`;
+        closeLists(); html += `<h3>${inlineMd(line.replace(/^#{1,4}\s+/, ''))}</h3>`;
       } else if (/^>\s?/.test(line)) {
-        closeLists();
-        html += `<blockquote>${inlineMd(line.replace(/^>\s?/, ''))}</blockquote>`;
+        closeLists(); html += `<blockquote>${inlineMd(line.replace(/^>\s?/, ''))}</blockquote>`;
       } else if (/^[\*\-\•]\s+/.test(line)) {
         if (inOl) { html += '</ol>'; inOl = false; }
         if (!inUl) { html += '<ul>'; inUl = true; }
@@ -1569,8 +1682,7 @@
         if (!inOl) { html += '<ol>'; inOl = true; }
         html += `<li>${inlineMd(line.replace(/^\d+[\.\、\)]\s+/, ''))}</li>`;
       } else {
-        closeLists();
-        html += `<p>${inlineMd(line)}</p>`;
+        closeLists(); html += `<p>${inlineMd(line)}</p>`;
       }
     }
     closeLists();
@@ -1665,7 +1777,6 @@
       </div>
     `;
 
-    // 视图 3：AI 诊断报告直接保存在刷题平台上查看与管理
     if (ui.diagMode === 'reports') {
       const listHtml = state.aiReports.length
         ? state.aiReports.map(rep => `
@@ -1692,7 +1803,7 @@
             <span>➕ 保存新的 AI 薄弱点诊断报告（支持同步到手机/电脑）</span>
           </div>
           <div class="form-row" style="margin-bottom:8px;">
-            <input type="text" class="form-control" id="newReportTitleInput" value="${new Date().toISOString().slice(0,10)} 机电薄弱知识诊断报告" placeholder="输入报告标题">
+            <input type="text" class="form-control" id="newReportTitleInput" value="${new Date().toISOString().slice(0,10)} 备考薄弱知识诊断报告" placeholder="输入报告标题">
           </div>
           <div class="form-row" style="margin-bottom:8px;">
             <textarea class="case-textarea" id="newReportContentInput" style="min-height:110px;" placeholder="把 AI 生成的薄弱点分析、易混淆对比表、记忆口诀直接粘贴到这里，支持 Markdown 标题与表格自动排版..."></textarea>
@@ -1715,9 +1826,7 @@
           createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
           content
         });
-        saveState();
-        renderSidebar();
-        openDiagModal();
+        saveState(); renderSidebar(); openDiagModal();
         showToast('AI 诊断报告已保存！以后可随时在平台上直接查看');
       });
 
@@ -1725,9 +1834,7 @@
         btn.addEventListener('click', () => {
           if (!confirm('确定删除这份 AI 诊断报告吗？')) return;
           state.aiReports = state.aiReports.filter(r => r.id !== btn.dataset.delReport);
-          saveState();
-          renderSidebar();
-          openDiagModal();
+          saveState(); renderSidebar(); openDiagModal();
           showToast('已删除报告');
         });
       });
@@ -1865,8 +1972,7 @@
     bindDiagTabEvents(body);
 
     document.getElementById('jumpToSaveReportBtn')?.addEventListener('click', () => {
-      ui.diagMode = 'reports';
-      openDiagModal();
+      ui.diagMode = 'reports'; openDiagModal();
     });
 
     body.querySelectorAll('[data-drill-chapter]').forEach(btn => {
@@ -2282,7 +2388,6 @@
       }
     });
 
-    // 每次导入后自动按“章节名称 -> 题型(单选→多选→案例) -> 题号数字”智能归类排序
     state.questions = autoSortQuestions(state.questions);
     return { added, updated };
   }
@@ -2315,7 +2420,7 @@
     renderWorkspace();
     showToast(failedFiles.length
       ? `导入并排序完成：新增 ${totalAdded} 题，更新 ${totalUpdated} 题；失败：${failedFiles.join(', ')}`
-      : `成功导入 ${files.length} 个文件（已自动归类排序）：新增 ${totalAdded} 题，更新 ${totalUpdated} 题`);
+      : `成功导入 ${files.length} 个文件（已按章节归类排序）：新增 ${totalAdded} 题，更新 ${totalUpdated} 题`);
   }
 
   function exportFullBackup() {
@@ -2384,7 +2489,6 @@
     document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async e => { await handleFileImport(e.target.files); e.target.value = ''; });
 
-    // 粘贴 JSON 导入
     document.getElementById('pasteImportBtn').addEventListener('click', () => {
       document.getElementById('pasteJsonArea').value = '';
       openModal('pasteModal');
@@ -2393,14 +2497,11 @@
       const rawText = (document.getElementById('pasteJsonArea').value || '').trim();
       if (!rawText) { showToast('请先粘贴 JSON 内容'); return; }
       try {
-        // 自动剥离可能误复制的 ```json ... ``` 代码块标记
         const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         let data = JSON.parse(cleaned);
         if (!Array.isArray(data)) data = [data];
         const res = ingestQuestionObjects(data, '粘贴导入题库');
-        saveState();
-        renderSidebar();
-        renderWorkspace();
+        saveState(); renderSidebar(); renderWorkspace();
         closeModal('pasteModal');
         showToast(`导入并智能排序完成：新增 ${res.added} 题，更新 ${res.updated} 题`);
       } catch (e) {
@@ -2408,13 +2509,11 @@
       }
     });
 
-    // 拖拽多个 JSON 文件直接导入
     let dragCounter = 0;
     const dropOverlay = document.getElementById('dropOverlay');
     window.addEventListener('dragenter', e => {
       if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-        dragCounter++;
-        dropOverlay.classList.add('show');
+        dragCounter++; dropOverlay.classList.add('show');
       }
     });
     window.addEventListener('dragleave', () => {
@@ -2423,15 +2522,12 @@
     });
     window.addEventListener('dragover', e => e.preventDefault());
     window.addEventListener('drop', async e => {
-      e.preventDefault();
-      dragCounter = 0;
-      dropOverlay.classList.remove('show');
+      e.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('show');
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
         await handleFileImport(e.dataTransfer.files);
       }
     });
 
-    // 云同步与备份
     document.getElementById('cloudSyncBtn').addEventListener('click', openCloudModal);
     document.getElementById('sideCloudSyncBtn').addEventListener('click', () => { closeMobileSidebar(); openCloudModal(); });
 
@@ -2482,48 +2578,71 @@
     });
     document.getElementById('openDiagBtn').addEventListener('click', openDiagModal);
 
-    // 侧边栏章节折叠全部/展开全部
+    // 侧边栏“折叠各章 / 展开各章”按钮：保留第1章、第2章等章节标题，只收起/展开各自下面的专题
     document.getElementById('toggleAllChaptersBtn').addEventListener('click', () => {
       const tree = getChapterTree();
-      if (tree.groups.length > 0) {
-        const shouldCollapse = !tree.groups.every(g => state.collapsedGroups[g.parent]);
-        tree.groups.forEach(g => { state.collapsedGroups[g.parent] = shouldCollapse; });
-        state.allChaptersCollapsed = shouldCollapse;
-      } else {
-        state.allChaptersCollapsed = !state.allChaptersCollapsed;
+      if (!tree.allChapterKeys.length) return;
+      const shouldCollapse = !tree.allChapterKeys.every(k => state.collapsedGroups[k]);
+      tree.allChapterKeys.forEach(k => { state.collapsedGroups[k] = shouldCollapse; });
+      // 如果折叠了各章，确保外层书名保持展开以便看到第1章、第2章
+      if (shouldCollapse) {
+        tree.books.forEach(b => { delete state.collapsedGroups['book:' + b.book]; });
       }
       saveState(true);
       renderSidebar();
     });
 
-    // 侧边栏点击（含文件夹折叠箭头、删除章节组、选择章节）
+    // 侧边栏点击（独立折叠某一章或整本书、删除书/章/专题、切换刷题范围）
     document.getElementById('sidebar').addEventListener('click', e => {
       if (e.target.closest('#sideDiagBtn')) {
         closeMobileSidebar(); openDiagModal(); return;
       }
 
-      const toggleArrow = e.target.closest('[data-toggle-group]');
-      if (toggleArrow) {
+      const toggleNode = e.target.closest('[data-toggle-node]');
+      if (toggleNode) {
         e.stopPropagation();
-        const grp = toggleArrow.dataset.toggleGroup;
-        state.collapsedGroups[grp] = !state.collapsedGroups[grp];
+        const nodeKey = toggleNode.dataset.toggleNode;
+        state.collapsedGroups[nodeKey] = !state.collapsedGroups[nodeKey];
         saveState(true);
         renderSidebar();
         return;
       }
 
-      const delGroupBtn = e.target.closest('[data-del-group]');
-      if (delGroupBtn) {
+      const delBookBtn = e.target.closest('[data-del-book]');
+      if (delBookBtn) {
         e.stopPropagation();
-        const grp = delGroupBtn.dataset.delGroup;
-        if (!confirm(`确定删除整个章节组“${grp}”下的所有子章节和题目吗？`)) return;
-        const removed = new Set(state.questions.filter(q => parseChapterHierarchy(q.chapter || '未分类题库').parent === grp).map(q => q.id));
+        const bk = delBookBtn.dataset.delBook;
+        if (!confirm(`确定删除整本“${bk}”下的所有章节和题目吗？`)) return;
+        const removed = new Set(state.questions.filter(q => parseChapterPath(q.chapter || '未分类题库').book === bk).map(q => q.id));
         state.questions = state.questions.filter(q => !removed.has(q.id));
         state.wrongIds = state.wrongIds.filter(id => !removed.has(id));
         state.favoriteIds = state.favoriteIds.filter(id => !removed.has(id));
         removed.forEach(id => { delete state.records[id]; delete state.wrongStats[id]; ui.pendingRemoveIds.delete(id); });
-        if (ui.scope === 'group:' + grp || ui.scope.startsWith('chapter:' + grp)) ui.scope = 'all';
-        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除章节组：${grp}`);
+        if (ui.scope.startsWith('book:' + bk) || ui.scope.startsWith('chap:' + bk + '::') || ui.scope.startsWith('chapter:' + bk)) ui.scope = 'all';
+        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除题库：${bk}`);
+        return;
+      }
+
+      const delChapKeyBtn = e.target.closest('[data-del-chap-key]');
+      if (delChapKeyBtn) {
+        e.stopPropagation();
+        const cKey = delChapKeyBtn.dataset.delChapKey; // chap:<book>::<chap>
+        const rest = cKey.slice(5);
+        const sepIdx = rest.indexOf('::');
+        const targetBook = rest.slice(0, sepIdx);
+        const targetChap = rest.slice(sepIdx + 2);
+        if (!confirm(`确定删除“${targetChap}”下的所有专题和题目吗？`)) return;
+        const removed = new Set(state.questions.filter(q => {
+          const p = parseChapterPath(q.chapter || '未分类题库');
+          const bMatch = targetBook === '__ROOT__' ? !p.book : p.book === targetBook;
+          return bMatch && p.chapter === targetChap;
+        }).map(q => q.id));
+        state.questions = state.questions.filter(q => !removed.has(q.id));
+        state.wrongIds = state.wrongIds.filter(id => !removed.has(id));
+        state.favoriteIds = state.favoriteIds.filter(id => !removed.has(id));
+        removed.forEach(id => { delete state.records[id]; delete state.wrongStats[id]; ui.pendingRemoveIds.delete(id); });
+        if (ui.scope === cKey) ui.scope = 'all';
+        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除章节：${targetChap}`);
         return;
       }
 
@@ -2531,14 +2650,14 @@
       if (delBtn) {
         e.stopPropagation();
         const ch = delBtn.dataset.delChapter;
-        if (!confirm(`确定删除分类“${ch}”下的所有题目吗？`)) return;
+        if (!confirm(`确定删除专题“${ch}”下的所有题目吗？`)) return;
         const removed = new Set(state.questions.filter(q => (q.chapter || '未分类题库') === ch).map(q => q.id));
         state.questions = state.questions.filter(q => !removed.has(q.id));
         state.wrongIds = state.wrongIds.filter(id => !removed.has(id));
         state.favoriteIds = state.favoriteIds.filter(id => !removed.has(id));
         removed.forEach(id => { delete state.records[id]; delete state.wrongStats[id]; ui.pendingRemoveIds.delete(id); });
         if (ui.scope === 'chapter:' + ch) ui.scope = 'all';
-        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除分类：${ch}`);
+        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除专题：${ch}`);
         return;
       }
 
@@ -2612,7 +2731,7 @@
     document.getElementById('clearAllDataBtn').addEventListener('click', () => {
       if (!confirm('确定清空全部本地题库、错题本、永久错次统计、AI报告、收藏和进度？')) return;
       state.questions = []; state.records = {}; state.wrongIds = []; state.wrongStats = {};
-      state.favoriteIds = []; state.aiReports = []; state.lastPos = {};
+      state.favoriteIds = []; state.aiReports = []; state.collapsedGroups = {}; state.lastPos = {};
       ui.wrongSessionRecords = {}; ui.pendingRemoveIds.clear(); ui.scope = 'all'; ui.onlyHistWrong = false; ui.currentIndex = 0;
       saveState(); renderSidebar(); renderWorkspace(); closeModal('settingsModal'); showToast('已清空全部本地数据');
     });
@@ -2673,7 +2792,6 @@
   renderSidebar();
   renderWorkspace();
 
-  // 若已配置云同步，打开页面时自动后台拉取最新云端进度与题库
   if (state.cloudSync && state.cloudSync.token && state.cloudSync.gistId && state.cloudSync.autoSync) {
     pullFromCloud(true);
   }

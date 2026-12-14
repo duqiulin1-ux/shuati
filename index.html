@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>建造师备考 · 云同步智能刷题平台</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+    --text: #1e293b; --text-muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff; --success: #16a34a; --success-soft: #f0fdf4;
+    --danger: #dc2626; --danger-soft: #fef2f2; --warning: #d97706; --warning-soft: #fffbeb;
+    --mark-bg: #fef08a; --mark-text: #854d0e;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --radius: 10px; --sidebar-w: 286px; --header-h: 56px;
+  }
+  body.theme-dark {
+    --bg: #0f172a; --surface: #1e293b; --surface-2: #162032; --border: #334155;
+    --text: #e2e8f0; --text-muted: #94a3b8; --primary: #3b82f6; --primary-hover: #60a5fa;
+    --primary-soft: rgba(59,130,246,.15); --success: #22c55e; --success-soft: rgba(34,197,94,.14);
+    --danger: #f87171; --danger-soft: rgba(248,113,113,.14); --warning: #fbbf24; --warning-soft: rgba(251,191,36,.14);
+    --mark-bg: rgba(250,204,21,.25); --mark-text: #fde047; --shadow: none;
+  }
+  body.theme-stealth {
+    --bg: #fafafa; --surface: #ffffff; --surface-2: #f5f5f5; --border: #e5e5e5;
+    --text: #404040; --text-muted: #737373; --primary: #525252; --primary-hover: #262626;
+    --primary-soft: #f0f0f0; --success: #4d7c0f; --success-soft: #f7fee7;
+    --danger: #991b1b; --danger-soft: #fef2f2; --warning: #78350f; --warning-soft: #fafafa;
+    --mark-bg: #e5e5e5; --mark-text: #171717; --shadow: none;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; min-height: 100vh; }
+  button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+  .header { position: sticky; top: 0; z-index: 40; height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 8px; }
+  .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .menu-btn { display: none; background: transparent; border: 1px solid var(--border); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .brand { font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; white-space: nowrap; }
+  .btn:hover { background: var(--surface-2); border-color: var(--text-muted); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-success:hover { opacity: .92; }
+  .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-warning { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: var(--surface-2); border-color: transparent; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-xs { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+  .sync-dot.online { background: var(--success); box-shadow: 0 0 0 2px var(--success-soft); }
+  .sync-dot.syncing { background: var(--warning); }
+
+  .layout { display: flex; min-height: calc(100vh - var(--header-h)); max-width: 1380px; margin: 0 auto; }
+  .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 12px; height: calc(100vh - var(--header-h)); position: sticky; top: var(--header-h); overflow-y: auto; }
+  .sidebar-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .sidebar-section-title { font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 0 6px 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 9px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text); transition: background .15s; border: 1px solid transparent; }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; border-color: rgba(37,99,235,.18); }
+  .nav-item-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .nav-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-item-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+  /* 章节折叠树样式 */
+  .tree-group { display: flex; flex-direction: column; gap: 2px; }
+  .tree-parent { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); transition: all .15s; }
+  .tree-parent:hover { border-color: var(--primary); }
+  .tree-parent.active { background: var(--primary-soft); color: var(--primary); border-color: rgba(37,99,235,.28); }
+  .tree-arrow { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 11px; color: var(--text-muted); flex-shrink: 0; transition: transform .15s; }
+  .tree-arrow:hover { background: rgba(0,0,0,.06); }
+  .tree-arrow.collapsed { transform: rotate(-90deg); }
+  .tree-children { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 1.5px dashed var(--border); margin-left: 11px; margin-top: 2px; }
+  .tree-children.collapsed { display: none; }
+  .tree-child-item { padding: 6px 8px; font-size: 12.5px; }
+
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); flex-shrink: 0; }
+  .nav-item.active .badge, .tree-parent.active .badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .chapter-del { opacity: 0; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 12px; flex-shrink: 0; }
+  .nav-item:hover .chapter-del, .tree-parent:hover .chapter-del { opacity: 1; }
+  .chapter-del:hover { color: var(--danger); background: var(--danger-soft); }
+  .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 45; }
+
+  .main { flex: 1; min-width: 0; padding: 16px 20px 48px; display: flex; flex-direction: column; gap: 12px; }
+  .toolbar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow); }
+  .mode-tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+  .mode-tab { padding: 6px 13px; border-radius: 6px; border: none; background: transparent; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all .15s; }
+  .mode-tab.active { background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: transparent; font-size: 12px; cursor: pointer; color: var(--text-muted); }
+  .pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  .wrong-bar { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--danger); border-radius: var(--radius); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow); }
+  .wrong-bar-left, .wrong-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mini-select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; outline: none; cursor: pointer; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); font-size: 12px; font-weight: 600; }
+  .filter-chip button { border: none; background: transparent; cursor: pointer; padding: 0 2px; font-weight: 700; color: inherit; }
+
+  .exam-bar { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: var(--radius); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .exam-timer { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--warning); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .q-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .q-meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .q-index { font-weight: 700; font-size: 15px; color: var(--primary); }
+  .type-tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); }
+  .type-tag.multiple { background: var(--warning-soft); color: var(--warning); }
+  .type-tag.case { background: var(--success-soft); color: var(--success); }
+  .chapter-tag { font-size: 12px; color: var(--text-muted); background: var(--surface-2); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); }
+  .wrong-count-tag { font-size: 12px; font-weight: 600; color: var(--danger); background: var(--danger-soft); padding: 2px 8px; border-radius: 6px; }
+  .wrong-count-tag.history-cleared { color: var(--warning); background: var(--warning-soft); }
+  .q-meta-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .q-stem { font-size: 16px; line-height: 1.75; margin-bottom: 18px; white-space: pre-wrap; word-break: break-word; }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 9px; cursor: pointer; transition: all .14s; background: var(--surface); user-select: none; }
+  .option-item:hover { border-color: var(--primary); background: var(--surface-2); }
+  .option-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option-item.correct { border-color: var(--success); background: var(--success-soft); }
+  .option-item.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .option-item.missed { border-color: var(--warning); border-style: dashed; background: var(--warning-soft); }
+  .option-item.locked { cursor: default; }
+  .option-key { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; margin-top: 1px; background: var(--surface); }
+  .option-item.selected .option-key { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .option-item.correct .option-key { background: var(--success); border-color: var(--success); color: #fff; }
+  .option-item.wrong .option-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .option-item.missed .option-key { background: var(--warning); border-color: var(--warning); color: #fff; }
+  .option-text { flex: 1; line-height: 1.6; word-break: break-word; }
+
+  .case-area { margin-bottom: 18px; }
+  .case-textarea { width: 100%; min-height: 140px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--surface-2); resize: vertical; line-height: 1.7; outline: none; }
+  .case-textarea:focus { border-color: var(--primary); background: var(--surface); }
+  .case-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .case-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .case-box.highlight-box { border-color: var(--primary); background: var(--primary-soft); }
+  .case-box-title { font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .case-box.highlight-box .case-box-title { color: var(--primary); }
+  .case-point { padding: 6px 8px; margin-bottom: 6px; border-radius: 6px; background: var(--surface); border-left: 3px solid var(--primary); font-size: 14px; line-height: 1.6; }
+  .case-point.hit { border-left-color: var(--success); background: var(--success-soft); }
+
+  .action-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+  .action-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .analysis-box { margin-top: 18px; padding: 16px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
+  .analysis-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+  .result-pill { font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .result-pill.ok { color: var(--success); }
+  .result-pill.err { color: var(--danger); }
+  .result-pill.info { color: var(--primary); }
+  .analysis-content { font-size: 14.5px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  mark.kw { background: var(--mark-bg); color: var(--mark-text); padding: 1px 4px; border-radius: 4px; font-weight: 600; }
+
+  .exam-setup { max-width: 520px; margin: 12px auto; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); }
+  .form-control { width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); outline: none; font-size: 13.5px; }
+  .form-control:focus { border-color: var(--primary); background: var(--surface); }
+  .score-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+  .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; text-align: center; }
+  .stat-val { font-size: 20px; font-weight: 700; color: var(--primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; max-height: 55vh; overflow-y: auto; padding: 4px; }
+  .sheet-cell { height: 38px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; position: relative; }
+  .sheet-cell:hover { border-color: var(--primary); }
+  .sheet-cell.current { box-shadow: 0 0 0 2px var(--primary); border-color: var(--primary); }
+  .sheet-cell.done-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+  .sheet-cell.done-err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .sheet-cell.done-answered { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+  .sheet-cell .fav-dot { position: absolute; top: 2px; right: 3px; font-size: 9px; color: var(--warning); }
+
+  /* 弹窗 & 诊断看板 & AI 报告阅读器 */
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-mask.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 600px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,.18); }
+  .modal.modal-lg { max-width: 820px; }
+  .modal-header { padding: 13px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; gap: 10px; }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .diag-tabs { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 4px; align-self: flex-start; flex-wrap: wrap; }
+  .diag-tab { padding: 5px 12px; border-radius: 6px; border: none; background: transparent; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
+  .diag-tab.active { background: var(--surface); color: var(--primary); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+  .diag-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .diag-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .diag-ch-name { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .rank-badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+  .progress-track { height: 7px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--danger); border-radius: 99px; transition: width .3s ease; }
+
+  .kw-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kw-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; cursor: pointer; transition: all .15s; }
+  .kw-tag:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .kw-tag .cnt { font-size: 11px; font-weight: 700; color: var(--danger); background: var(--danger-soft); padding: 0 6px; border-radius: 99px; }
+
+  .stubborn-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; }
+  .stubborn-q { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-mini { font-size: 11px; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; }
+  .status-mini.in { background: var(--danger-soft); color: var(--danger); }
+  .status-mini.out { background: var(--success-soft); color: var(--success); }
+
+  /* AI 报告 Markdown 排版渲染 */
+  .report-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .report-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .md-render { font-size: 14px; line-height: 1.75; word-break: break-word; }
+  .md-render h2, .md-render h3, .md-render h4 { margin: 12px 0 6px; color: var(--primary); font-size: 15px; }
+  .md-render p { margin: 6px 0; }
+  .md-render ul, .md-render ol { margin: 6px 0; padding-left: 20px; }
+  .md-render li { margin: 4px 0; }
+  .md-render table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .md-render th, .md-render td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .md-render th { background: var(--surface-2); font-weight: 700; }
+  .md-render blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--primary); background: var(--surface-2); color: var(--text-muted); }
+
+  /* 拖拽导入提示遮罩 */
+  .drop-overlay { position: fixed; inset: 0; background: rgba(37,99,235,.16); border: 3px dashed var(--primary); z-index: 90; display: none; align-items: center; justify-content: center; pointer-events: none; }
+  .drop-overlay.show { display: flex; }
+  .drop-badge { background: var(--surface); color: var(--primary); padding: 16px 28px; border-radius: 12px; font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-state h3 { margin: 0 0 8px; color: var(--text); font-size: 16px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: all .22s; z-index: 100; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .shortcut-hint { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+
+  @media (max-width: 820px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; z-index: 50; transform: translateX(-100%); transition: transform .22s; width: 286px; padding-top: 16px; }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .main { padding: 12px 12px 36px; }
+    .card { padding: 16px; }
+    .case-compare { grid-template-columns: 1fr; }
+    .score-summary { grid-template-columns: repeat(2, 1fr); }
+    .shortcut-hint { display: none; }
+    .chapter-del { opacity: 1; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="drop-overlay" id="dropOverlay"><div class="drop-badge">松开鼠标，批量导入并自动归类排序题库</div></div>
+
+<header class="header">
+  <div class="header-left">
+    <button class="menu-btn" id="menuBtn" title="目录与章节">☰</button>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="brandTitle">建造师备考 · 智能题库</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <input type="file" id="fileInput" accept=".json" multiple hidden>
+    <input type="file" id="backupInput" accept=".json" hidden>
+    <button class="btn btn-primary" id="importBtn" title="支持多选文件或直接拖入网页">＋ 导入题库</button>
+    <button class="btn" id="pasteImportBtn" title="直接粘贴 JSON 题库文本导入">📋<span class="hide-sm"> 粘贴导入</span></button>
+    <button class="btn" id="cloudSyncBtn" title="手机与电脑云端实时同步">
+      <span class="sync-dot" id="cloudDot"></span>
+      <span>☁️ 云同步</span>
+    </button>
+    <button class="btn" id="stealthBtn" title="切换摸鱼/暗色/默认主题 (快捷键 Esc 摸鱼)">低调</button>
+    <button class="btn btn-icon" id="settingsBtn" title="备份恢复与数据管理">⚙</button>
+  </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="sidebar-section-title">
+        <span>快捷题集与诊断</span>
+        <span id="totalStat" style="font-weight:400;"></span>
+      </div>
+      <div class="nav-list" id="quickNav"></div>
+    </div>
+    <div>
+      <div class="sidebar-section-title">
+        <span>章节 / 专题目录</span>
+        <button class="btn btn-xs btn-ghost" id="toggleAllChaptersBtn" title="全部展开或折叠">折叠全部</button>
+      </div>
+      <div class="nav-list" id="chapterNav"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn btn-sm btn-primary" id="sideCloudSyncBtn" style="width:100%;">☁️ 手机/电脑云端同步</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="sideExportBackupBtn" style="flex:1;">💾 导出备份</button>
+        <button class="btn btn-sm" id="sideImportBackupBtn" style="flex:1;">📂 恢复备份</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-mode="practice">刷题模式</button>
+        <button class="mode-tab" data-mode="recite">背题模式</button>
+        <button class="mode-tab" data-mode="exam">模拟考试</button>
+      </div>
+      <div class="filter-group" id="typeFilters">
+        <button class="pill active" data-type="all">全部题型</button>
+        <button class="pill" data-type="single">单选</button>
+        <button class="pill" data-type="multiple">多选</button>
+        <button class="pill" data-type="case">案例</button>
+        <button class="pill" id="histWrongPill" title="筛选所有曾做错过的题（即使已移出错题本）">曾做错</button>
+        <select class="mini-select" id="normalSortSelect" title="题目排序">
+          <option value="default">智能顺序</option>
+          <option value="freq">累计错次↓</option>
+        </select>
+        <button class="btn btn-sm" id="sheetBtn" style="margin-left:2px;">答题卡</button>
+      </div>
+    </div>
+
+    <div class="wrong-bar" id="wrongBar" style="display:none;">
+      <div class="wrong-bar-left">
+        <span style="font-size:12.5px;font-weight:700;color:var(--danger);">盲刷模式：</span>
+        <select class="mini-select" id="wrongRemoveRuleSelect" title="答对后自动移出规则">
+          <option value="1">答对 1 次自动移出</option>
+          <option value="2">连续答对 2 次移出</option>
+        </select>
+        <select class="mini-select" id="wrongSortSelect" title="错题排序方式">
+          <option value="default">按章节智能顺序</option>
+          <option value="freq">累计错次从高到低</option>
+        </select>
+        <span id="wrongSubFilterWrap"></span>
+      </div>
+      <div class="wrong-bar-right">
+        <button class="btn btn-sm btn-warning" id="openDiagBtn">📊 薄弱点诊断 &amp; AI报告</button>
+      </div>
+    </div>
+
+    <div class="exam-bar" id="examBar" style="display:none;">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span>剩余时间：<span class="exam-timer" id="examTimer">00:00</span></span>
+        <span id="examProgressText" style="font-size:13px;">已答 0 / 0</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" id="examSheetBtn">答题卡</button>
+        <button class="btn btn-sm btn-primary" id="finishExamBtn">交卷算分</button>
+        <button class="btn btn-sm btn-danger" id="abortExamBtn">退出考试</button>
+      </div>
+    </div>
+
+    <div id="workspace"></div>
+    <div class="shortcut-hint">电脑端快捷键：A-E / 1-5 选答案 · Enter 提交 · ← / → 切换题目 · Esc 切换低调摸鱼模式 · 支持拖拽多个 JSON 文件直接导入</div>
+  </main>
+</div>
+
+<!-- 答题卡弹窗 -->
+<div class="modal-mask" id="sheetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="sheetModalTitle">答题卡</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal('sheetModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;font-size:12px;color:var(--text-muted);margin-bottom:12px;flex-wrap:wrap;">
+        <span>🟩 正确</span><span>🟥 错误</span><span>🟦 已答</span><span>⬜ 未答</span><span>★ 已收藏</span>
+      </div>
+      <div class="sheet-grid" id="sheetGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 薄弱点分析 & AI 报告档案弹窗 -->
+<div class="modal-mask" id="diagModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span>📊 错题诊断与 AI 分析报告</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal('diagModal')">✕</button>
+    </div>
+    <div class="modal-body" id="diagBody"></div>
+  </div>
+</div>
+
+<!-- ☁️ 手机/电脑联网云端同步弹窗 -->
+<div class="modal-mask" id="cloudModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>☁️ 手机 / 电脑多端联网同步</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal('cloudModal')">✕</button>
+    </div>
+    <div class="modal-body" id="cloudBody"></div>
+  </div>
+</div>
+
+<!-- 📋 粘贴 JSON 文本直接导入弹窗 -->
+<div class="modal-mask" id="pasteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>📋 粘贴 JSON 题库直接导入（自动归类排序）</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal('pasteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;font-size:13px;color:var(--text-muted);">
+        直接把 AI 生成的 JSON 题库数组粘贴到下方（无需手动存成文件），导入后会自动按<strong>章节名称、题型（单选→多选→案例）和题号顺序</strong>智能归类排序。
+      </p>
+      <textarea class="case-textarea" id="pasteJsonArea" style="min-height:200px;font-family:monospace;font-size:12.5px;" placeholder='[{"id":"ch1_01","chapter":"第一章 机电工程技术 - 1.1 常用材料","type":"single","question":"...","options":["A. ..."],"answer":["A"],"analysis":"..."}]'></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" onclick="closeModal('pasteModal')">取消</button>
+        <button class="btn btn-primary" id="confirmPasteImportBtn">确认导入并自动排序</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 备份与数据管理弹窗 -->
+<div class="modal-mask" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>备份恢复与数据管理</span>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="case-box highlight-box">
+        <div class="case-box-title">
+          <span>本地完整备份与恢复</span>
+          <span id="backupSummaryBadge" style="font-weight:500;"></span>
+        </div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--text);">
+          打包导出当前<strong>全部题库、刷题进度、永久错题累计、AI诊断报告、收藏夹</strong>为一个 <code>.json</code> 文件。
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="exportFullBackupBtn">💾 导出完整备份</button>
+          <button class="btn btn-sm btn-success" id="importFullBackupBtn">📂 导入备份恢复</button>
+        </div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">题库整理、模板与单独导出</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="manualSortBtn">🔄 一键智能归类排序全部题库</button>
+          <button class="btn btn-sm" id="downloadTemplateBtn">下载示例 JSON 模板</button>
+          <button class="btn btn-sm" id="exportAllBtn">仅导出题库题目</button>
+          <button class="btn btn-sm" id="exportWrongBtn">仅导出当前错题本</button>
+        </div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">进度与记录重置</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="resetProgressBtn">清空刷题进度（保留错题累计）</button>
+          <button class="btn btn-sm" id="resetWrongStatsBtn">清零永久错题累计次数</button>
+          <button class="btn btn-sm" id="loadSampleBtn">重新载入内置样题</button>
+          <button class="btn btn-sm btn-danger" id="clearAllDataBtn">清空全部本地数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'me_exam_platform_v1';
+  const BACKUP_SIGNATURE = 'me_exam_platform_full_backup';
+
+  const SAMPLE_QUESTIONS = [
+    {
+      id: 'sample_ch1_01',
+      chapter: '第一章 机电工程技术 - 1.1 常用材料',
+      type: 'single',
+      question: '1. 下列有色金属材料中，属于重金属的是（ ）。',
+      options: ['A. 铝及铝合金', 'B. 镁及镁合金', 'C. 铜及铜合金', 'D. 钛及钛合金'],
+      answer: ['C'],
+      analysis: '【规范依据】有色金属分为重金属、轻金属、贵金属、半金属和稀有金属。重金属包括铜、锌、镍等；轻金属包括铝、镁、钾、钠等。【易错坑点】注意区分【重金属】与【轻金属】，铝、镁属于轻金属，铜属于重金属。'
+    },
+    {
+      id: 'sample_ch1_02',
+      chapter: '第一章 机电工程技术 - 1.2 建筑电气技术',
+      type: 'multiple',
+      question: '2. 下列关于建筑电气防雷与接地施工技术要求的说法，正确的有（ ）。',
+      options: [
+        'A. 接闪带固定支架高度不宜小于 150mm',
+        'B. 独立避雷针的接地装置应与建筑物接地网直接连通',
+        'C. 接地模块顶面埋深不应小于 0.6m',
+        'D. 接地模块间距不应小于模块长度的 3~5 倍',
+        'E. 人工垂直接地体埋设间距不宜小于 3m'
+      ],
+      answer: ['A', 'C', 'D'],
+      analysis: '【规范依据】接闪带固定支架高度不宜小于 150mm（A正确）；接地模块顶面埋深不应小于 0.6m，间距不应小于模块长度的 3~5 倍（C、D正确）。【易错坑点】独立避雷针接地装置与建筑物接地网地下距离不小于【3m】，不得直接连通（B错）；人工垂直接地体埋设间距不宜小于【5m】（E错）。'
+    },
+    {
+      id: 'sample_2025_case01',
+      chapter: '2025年真题汇编 - 案例分析专项',
+      type: 'case',
+      question: '【背景资料】监理巡检发现：\n1）冷冻水干管穿楼板处直接用水泥砂浆封堵；\n2）屋面冷却塔未做防雷接地连接；\n3）通风管道安装完毕后直接进行保温施工。\n\n【问题】分别指出上述 3 处做法的不妥之处，并写出正确做法。',
+      options: [],
+      answer: [
+        '不妥1：冷冻水干管穿楼板直接用水泥砂浆封堵。正确做法：应设钢套管，顶部高出装饰地面 20mm（卫生间/厨房高出 50mm），底部与楼板底面相平，管道与套管间用阻燃密实材料和防水油膏填实。',
+        '不妥2：屋面冷却塔未做防雷接地连接。正确做法：屋面金属设备外壳应与屋面防雷装置可靠连接。',
+        '不妥3：风管安装完毕直接进行保温施工。正确做法：风管安装完毕应先进行严密性检验（漏光法/漏风量测试），合格后方可进行绝热保温施工。'
+      ],
+      analysis: '核心得分点：1. 穿楼板加装【钢套管】、【20mm/50mm】、【阻燃密实材料】；2. 屋面金属物体与【防雷装置可靠连接】；3. 保温前完成【严密性检验合格】。'
+    }
+  ];
+
+  let state = {
+    questions: [],
+    records: {},
+    wrongIds: [],
+    wrongStats: {},
+    wrongRemoveRule: 1,
+    favoriteIds: [],
+    aiReports: [],        // [{ id, title, createdAt, content }]
+    collapsedGroups: {},  // { [groupName]: true }
+    allChaptersCollapsed: false,
+    cloudSync: { token: '', gistId: '', autoSync: true, lastSyncAt: '' },
+    theme: 'default',
+    lastPos: {}
+  };
+
+  let ui = {
+    scope: 'all',         // 'all' | 'wrong' | 'favorite' | 'chapter:<full>' | 'group:<parent>'
+    mode: 'practice',
+    typeFilter: 'all',
+    onlyHistWrong: false,
+    normalSort: 'default',
+    currentIndex: 0,
+    tempSelection: [],
+    tempCaseText: '',
+    tempSelectionQId: null,
+    wrongSort: 'default',
+    wrongChapterFilter: '',
+    wrongKeywordFilter: '',
+    wrongSessionRecords: {},
+    pendingRemoveIds: new Set(),
+    diagMode: 'history',  // 'history' | 'active' | 'reports'
+    exam: { active: false, finished: false, questions: [], answers: {}, index: 0, remainSec: 0, timerId: null, scoreInfo: null }
+  };
+
+  const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ================= 智能归类与自然排序核心算法 ================= */
+  function normalizeChineseNumbers(str) {
+    const map = { '零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9 };
+    return String(str).replace(/第([零一二三四五六七八九十百]+)([章篇节部分讲])/g, (_, cn, unit) => {
+      let num = 0;
+      if (cn === '十') num = 10;
+      else if (cn.startsWith('十')) num = 10 + (map[cn[1]] || 0);
+      else if (cn.endsWith('十')) num = (map[cn[0]] || 1) * 10;
+      else if (cn.includes('十')) {
+        const parts = cn.split('十');
+        num = (map[parts[0]] || 1) * 10 + (map[parts[1]] || 0);
+      } else {
+        for (const ch of cn) num = num * 10 + (map[ch] || 0);
+      }
+      return `第${String(num).padStart(4, '0')}${unit}`;
+    });
+  }
+
+  function extractQuestionOrderNum(q) {
+    // 1. 优先提取题干开头的数字编号，如 "12. " 或 "12、" 或 "（12）"
+    const stemMatch = String(q.question || '').trim().match(/^(?:[\(（\[【]?\s*(\d{1,4})\s*[\)）\]】\.\、\s])/);
+    if (stemMatch) return parseInt(stemMatch[1], 10);
+    // 2. 其次提取 id 末尾的数字编号，如 "ch1_012" -> 12
+    const idMatch = String(q.id || '').match(/(\d{1,5})(?!.*\d)/);
+    if (idMatch) return parseInt(idMatch[1], 10);
+    return 999999;
+  }
+
+  function autoSortQuestions(list) {
+    const typeRank = { single: 1, multiple: 2, case: 3 };
+    return [...list].sort((a, b) => {
+      const chA = normalizeChineseNumbers(a.chapter || '未分类题库');
+      const chB = normalizeChineseNumbers(b.chapter || '未分类题库');
+      const chCmp = chA.localeCompare(chB, 'zh-CN', { numeric: true });
+      if (chCmp !== 0) return chCmp;
+
+      const tA = typeRank[a.type] || 9;
+      const tB = typeRank[b.type] || 9;
+      if (tA !== tB) return tA - tB;
+
+      const nA = extractQuestionOrderNum(a);
+      const nB = extractQuestionOrderNum(b);
+      if (nA !== nB) return nA - nB;
+
+      return String(a.id || '').localeCompare(String(b.id || ''), 'zh-CN', { numeric: true });
+    });
+  }
+
+  // 解析章节父子层级（如 "第一章 机电工程技术 - 1.1 常用材料" -> parent: "第一章 机电工程技术", child: "1.1 常用材料"）
+  function parseChapterHierarchy(chName) {
+    const s = String(chName || '未分类题库').trim();
+    const m = s.match(/^(.+?)\s*(?:\s+-\s+|\s+—\s+|\/|::|：| > )\s*(.+)$/);
+    if (m) return { parent: m[1].trim(), child: m[2].trim(), full: s };
+    return { parent: null, child: s, full: s };
+  }
+
+  /* ================= 本地存储与自动云同步触发 ================= */
+  let autoSyncTimer = null;
+
+  function saveState(skipCloudTrigger = false) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('本地存储空间不足，请先导出备份并清理冗余题库');
+    }
+    if (!skipCloudTrigger && state.cloudSync && state.cloudSync.token && state.cloudSync.gistId && state.cloudSync.autoSync) {
+      clearTimeout(autoSyncTimer);
+      updateCloudDot('syncing');
+      autoSyncTimer = setTimeout(() => {
+        pushToCloud(true);
+      }, 2500);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        Object.assign(state, JSON.parse(raw));
+        if (!Array.isArray(state.questions)) state.questions = [];
+        if (!Array.isArray(state.wrongIds)) state.wrongIds = [];
+        if (!Array.isArray(state.favoriteIds)) state.favoriteIds = [];
+        if (!Array.isArray(state.aiReports)) state.aiReports = [];
+        if (!state.records || typeof state.records !== 'object') state.records = {};
+        if (!state.wrongStats || typeof state.wrongStats !== 'object') state.wrongStats = {};
+        if (!state.collapsedGroups || typeof state.collapsedGroups !== 'object') state.collapsedGroups = {};
+        if (!state.lastPos || typeof state.lastPos !== 'object') state.lastPos = {};
+        if (!state.cloudSync || typeof state.cloudSync !== 'object') {
+          state.cloudSync = { token: '', gistId: '', autoSync: true, lastSyncAt: '' };
+        }
+        if (state.wrongRemoveRule !== 1 && state.wrongRemoveRule !== 2) state.wrongRemoveRule = 1;
+
+        state.wrongIds.forEach(id => {
+          if (!state.wrongStats[id]) {
+            const rec = state.records[id];
+            state.wrongStats[id] = { count: 1, streak: 0, lastWrongAns: rec && Array.isArray(rec.userAnswer) ? rec.userAnswer : [], missType: null };
+          }
+        });
+        Object.entries(state.records).forEach(([id, rec]) => {
+          if (rec && rec.isCorrect === false && !state.wrongStats[id]) {
+            state.wrongStats[id] = { count: 1, streak: 0, lastWrongAns: Array.isArray(rec.userAnswer) ? rec.userAnswer : [], missType: null };
+          }
+        });
+      } else {
+        state.questions = autoSortQuestions(JSON.parse(JSON.stringify(SAMPLE_QUESTIONS)));
+        saveState(true);
+      }
+    } catch (e) {
+      state.questions = autoSortQuestions(JSON.parse(JSON.stringify(SAMPLE_QUESTIONS)));
+    }
+  }
+
+  /* ================= 联网云同步引擎（基于 GitHub Gist API） ================= */
+  function updateCloudDot(status) {
+    const dot = document.getElementById('cloudDot');
+    if (!dot) return;
+    dot.classList.remove('online', 'syncing');
+    if (status === 'syncing') dot.classList.add('syncing');
+    else if (state.cloudSync && state.cloudSync.token && state.cloudSync.gistId) dot.classList.add('online');
+  }
+
+  function buildSyncPayload() {
+    flushPendingRemovals();
+    return {
+      _type: BACKUP_SIGNATURE,
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      data: {
+        questions: state.questions,
+        records: state.records,
+        wrongIds: state.wrongIds,
+        wrongStats: state.wrongStats,
+        wrongRemoveRule: state.wrongRemoveRule,
+        favoriteIds: state.favoriteIds,
+        aiReports: state.aiReports,
+        theme: state.theme,
+        lastPos: state.lastPos
+      }
+    };
+  }
+
+  function applyImportedData(d) {
+    state.questions = autoSortQuestions(d.questions || []);
+    state.records = (d.records && typeof d.records === 'object') ? d.records : {};
+    state.wrongIds = Array.isArray(d.wrongIds) ? d.wrongIds : [];
+    state.wrongStats = (d.wrongStats && typeof d.wrongStats === 'object') ? d.wrongStats : {};
+    state.wrongRemoveRule = (d.wrongRemoveRule === 2) ? 2 : 1;
+    state.favoriteIds = Array.isArray(d.favoriteIds) ? d.favoriteIds : [];
+    state.aiReports = Array.isArray(d.aiReports) ? d.aiReports : [];
+    if (d.theme) state.theme = d.theme;
+    state.lastPos = (d.lastPos && typeof d.lastPos === 'object') ? d.lastPos : {};
+    state.wrongIds.forEach(id => {
+      if (!state.wrongStats[id]) state.wrongStats[id] = { count: 1, streak: 0, lastWrongAns: [], missType: null };
+    });
+  }
+
+  async function pushToCloud(silent = false) {
+    const cfg = state.cloudSync;
+    if (!cfg || !cfg.token) {
+      if (!silent) showToast('请先填写云同步 Token');
+      return false;
+    }
+    updateCloudDot('syncing');
+    const contentStr = JSON.stringify(buildSyncPayload());
+    try {
+      let res;
+      if (!cfg.gistId) {
+        res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${cfg.token.trim()}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: '建造师刷题平台多端云同步存档',
+            public: false,
+            files: { 'exam_sync_data.json': { content: contentStr } }
+          })
+        });
+      } else {
+        res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${cfg.token.trim()}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: { 'exam_sync_data.json': { content: contentStr } }
+          })
+        });
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      cfg.gistId = json.id;
+      cfg.lastSyncAt = new Date().toLocaleString('zh-CN', { hour12: false });
+      saveState(true);
+      updateCloudDot('online');
+      if (!silent) showToast(`☁️ 云端上传同步成功（${state.questions.length} 题及全部记录）`);
+      if (document.getElementById('cloudModal').classList.contains('open')) openCloudModal();
+      return true;
+    } catch (err) {
+      updateCloudDot('online');
+      if (!silent) showToast(`云同步上传失败：${err.message}，请检查网络或 Token 权限`);
+      return false;
+    }
+  }
+
+  async function pullFromCloud(silent = false) {
+    const cfg = state.cloudSync;
+    if (!cfg || !cfg.token || !cfg.gistId) {
+      if (!silent) showToast('请先填写同步码或 Token 与存档 ID');
+      return false;
+    }
+    updateCloudDot('syncing');
+    try {
+      const res = await fetch(`https://api.github.com/gists/${cfg.gistId.trim()}`, {
+        headers: {
+          'Authorization': `Bearer ${cfg.token.trim()}`,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const fileObj = json.files && json.files['exam_sync_data.json'];
+      if (!fileObj) throw new Error('云端存档文件不存在');
+      let rawText = fileObj.content;
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, {
+          headers: { 'Authorization': `Bearer ${cfg.token.trim()}` },
+          cache: 'no-store'
+        });
+        rawText = await rawRes.text();
+      }
+      const parsed = JSON.parse(rawText);
+      const d = (parsed && parsed._type === BACKUP_SIGNATURE && parsed.data) ? parsed.data : parsed;
+      if (!d || !Array.isArray(d.questions)) throw new Error('云端数据格式无效');
+
+      applyImportedData(d);
+      cfg.lastSyncAt = new Date().toLocaleString('zh-CN', { hour12: false });
+      saveState(true);
+      applyTheme();
+      updateCloudDot('online');
+      ui.wrongSessionRecords = {};
+      ui.pendingRemoveIds.clear();
+      ui.tempSelectionQId = null;
+      renderSidebar();
+      renderWorkspace();
+      if (document.getElementById('cloudModal').classList.contains('open')) openCloudModal();
+      if (!silent) showToast(`☁️ 已从云端拉取最新数据（共 ${state.questions.length} 题）`);
+      return true;
+    } catch (err) {
+      updateCloudDot('online');
+      if (!silent) showToast(`云端拉取失败：${err.message}`);
+      return false;
+    }
+  }
+
+  function openCloudModal() {
+    const cfg = state.cloudSync || { token: '', gistId: '', autoSync: true, lastSyncAt: '' };
+    const isLinked = Boolean(cfg.token && cfg.gistId);
+    const shareCode = isLinked ? `SYNC::${cfg.token.trim()}::${cfg.gistId.trim()}` : '';
+    const body = document.getElementById('cloudBody');
+
+    body.innerHTML = `
+      <div class="case-box highlight-box">
+        <div class="case-box-title">
+          <span>状态：${isLinked ? '🟢 已开启手机/电脑云端互通' : '⚪ 尚未配置云同步'}</span>
+          <span>${cfg.lastSyncAt ? `最近同步：${esc(cfg.lastSyncAt)}` : ''}</span>
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--text);line-height:1.65;">
+          配置一次后，手机刷完题自动上传云端，打开电脑自动同步最新进度；电脑新增题库后手机刷新即可直接刷，<strong>彻底告别手动导来导去</strong>。
+        </p>
+      </div>
+
+      ${isLinked ? `
+        <div class="case-box">
+          <div class="case-box-title">第一步：在另一台设备（手机/电脑）一键绑定</div>
+          <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-muted);">
+            复制下方“设备联动码”发到微信文件传输助手，在另一台设备上打开本页面 → 点 <strong>☁️ 云同步</strong> → 粘贴到下方“一键绑定码”框即可：
+          </p>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" class="form-control" readonly value="${esc(shareCode)}" id="shareCodeInput" style="font-family:monospace;font-size:12px;">
+            <button class="btn btn-sm btn-primary" id="copyShareCodeBtn">复制联动码</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" id="cloudPushNowBtn">⬆️ 立即上传本地数据到云端</button>
+            <button class="btn btn-sm btn-success" id="cloudPullNowBtn">⬇️ 立即从云端拉取最新数据</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="case-box">
+        <div class="case-box-title">快速绑定（手机端直接粘贴联动码）</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="form-control" id="quickBindInput" placeholder="粘贴从另一台设备复制的 SYNC::... 联动码">
+          <button class="btn btn-sm btn-success" id="quickBindBtn">一键绑定并拉取</button>
+        </div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">首次配置（免费 GitHub Gist 云存储）</div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-muted);line-height:1.6;">
+          1. 登录 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → 生成一个勾选 <code>gist</code> 权限的 Token；<br>
+          2. 粘贴到下方并点击“保存并创建云端存档”即可。
+        </p>
+        <div class="form-row">
+          <label>GitHub Token（仅保存在你自己的设备本地）</label>
+          <input type="password" class="form-control" id="cloudTokenInput" value="${esc(cfg.token)}" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+        </div>
+        <div class="form-row">
+          <label>云端存档 Gist ID（首次创建留空，系统会自动生成）</label>
+          <input type="text" class="form-control" id="cloudGistIdInput" value="${esc(cfg.gistId)}" placeholder="首次使用无需填写">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="cloudAutoSyncCheck" ${cfg.autoSync ? 'checked' : ''}>
+            做题 / 导入题库后自动同步到云端
+          </label>
+          <button class="btn btn-sm btn-primary" id="saveCloudCfgBtn">保存并立即上传同步</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copyShareCodeBtn')?.addEventListener('click', () => {
+      copyTextToClipboard(shareCode).then(() => showToast('联动码已复制！发到手机粘贴即可互通'));
+    });
+    document.getElementById('cloudPushNowBtn')?.addEventListener('click', () => pushToCloud(false));
+    document.getElementById('cloudPullNowBtn')?.addEventListener('click', () => pullFromCloud(false));
+
+    document.getElementById('quickBindBtn')?.addEventListener('click', async () => {
+      const val = (document.getElementById('quickBindInput').value || '').trim();
+      const parts = val.split('::');
+      if (parts.length !== 3 || parts[0] !== 'SYNC') {
+        showToast('联动码格式不正确，应以 SYNC:: 开头');
+        return;
+      }
+      state.cloudSync.token = parts[1].trim();
+      state.cloudSync.gistId = parts[2].trim();
+      state.cloudSync.autoSync = true;
+      saveState(true);
+      await pullFromCloud(false);
+    });
+
+    document.getElementById('saveCloudCfgBtn')?.addEventListener('click', async () => {
+      const token = (document.getElementById('cloudTokenInput').value || '').trim();
+      const gistId = (document.getElementById('cloudGistIdInput').value || '').trim();
+      const autoSync = document.getElementById('cloudAutoSyncCheck').checked;
+      if (!token) { showToast('请先填写 GitHub Token'); return; }
+      state.cloudSync = { token, gistId, autoSync, lastSyncAt: cfg.lastSyncAt || '' };
+      saveState(true);
+      await pushToCloud(false);
+    });
+
+    openModal('cloudModal');
+  }
+
+  /* ================= 题型与判题辅助 ================= */
+  const getOptionKey = (opt, idx) => {
+    const m = String(opt).trim().match(/^([A-Za-z])[\.\、\s\)\）]/);
+    return m ? m[1].toUpperCase() : String.fromCharCode(65 + idx);
+  };
+  const getOptionText = opt => String(opt).trim().replace(/^[A-Za-z][\.\、\s\)\）]+/, '');
+
+  function arraysEqual(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    const sa = [...a].map(x => String(x).trim().toUpperCase()).sort();
+    const sb = [...b].map(x => String(x).trim().toUpperCase()).sort();
+    return sa.every((v, i) => v === sb[i]);
+  }
+
+  function recordMistake(q, userAnsArr) {
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+    const prev = state.wrongStats[q.id] || { count: 0, streak: 0, lastWrongAns: [], missType: null };
+    let missType = prev.missType;
+    if (q.type === 'multiple') {
+      const correctAns = (q.answer || []).map(a => String(a).trim().toUpperCase());
+      const sel = (userAnsArr || []).map(a => String(a).trim().toUpperCase());
+      const hasWrongOpt = sel.some(x => !correctAns.includes(x));
+      missType = (!hasWrongOpt && sel.length > 0 && sel.length < correctAns.length) ? 'partial' : 'wrong';
+    }
+    state.wrongStats[q.id] = {
+      count: (prev.count || 0) + 1,
+      streak: 0,
+      lastWrongAns: Array.isArray(userAnsArr) ? [...userAnsArr].sort() : [],
+      missType
+    };
+  }
+
+  function removeQuestionFromWrongBook(qId) {
+    state.wrongIds = state.wrongIds.filter(id => id !== qId);
+    delete ui.wrongSessionRecords[qId];
+    ui.pendingRemoveIds.delete(qId);
+    if (state.wrongStats[qId]) state.wrongStats[qId].streak = 0;
+  }
+
+  function flushPendingRemovals() {
+    if (!ui.pendingRemoveIds.size) return;
+    Array.from(ui.pendingRemoveIds).forEach(id => removeQuestionFromWrongBook(id));
+    saveState();
+    renderSidebar();
+  }
+
+  function highlightAnalysis(text) {
+    let html = esc(text || '暂无解析');
+    html = html.replace(/(《[^》]+》|GB[\s\/T\-]*\d+[\-\d]*|【[^】]+】)/g, '<mark class="kw">$1</mark>');
+    html = html.replace(/(\d+(?:\.\d+)?(?:\s*[~\-～]\s*\d+(?:\.\d+)?)?\s*(?:mm|cm|m|MPa|kPa|Pa|ppm|℃|%|h|min|d|N|kN|倍|级|V|kV|A|Ω|MΩ))/g, '<mark class="kw">$1</mark>');
+    return html;
+  }
+
+  function checkCasePointHit(userText, pointStr) {
+    if (!userText || !userText.trim()) return false;
+    const cleaned = String(pointStr).replace(/^(?:不妥\d*[:：]?|正确做法[:：]?|\d+[\.\、\)\）])/g, '');
+    const tokens = new Set();
+    const stop = new Set(['正确做法','不妥之处','应当','必须','进行','符合','要求','设计','施工','安装','系统','采用','直接','上述','分别','以及','不得','不应','不宜']);
+    (cleaned.match(/[A-Za-z0-9\.]+(?:mm|cm|m|MPa|kPa|℃|%|倍|级)?|[\u4e00-\u9fa5]{2,5}/g) || []).forEach(t => {
+      if (t.length >= 2 && !stop.has(t)) tokens.add(t);
+    });
+    const kws = Array.from(tokens).slice(0, 8);
+    if (!kws.length) return false;
+    const lower = userText.toLowerCase();
+    let hits = 0;
+    kws.forEach(k => { if (lower.includes(k.toLowerCase())) hits++; });
+    return hits >= Math.max(1, Math.ceil(kws.length * 0.25));
+  }
+
+  /* ================= 章节树与筛选 ================= */
+  function getChapterTree() {
+    const leafMap = new Map();
+    state.questions.forEach(q => {
+      const ch = q.chapter || '未分类题库';
+      if (!leafMap.has(ch)) leafMap.set(ch, { name: ch, total: 0, done: 0 });
+      const item = leafMap.get(ch);
+      item.total++;
+      if (state.records[q.id] && state.records[q.id].isCorrect != null) item.done++;
+    });
+
+    const leaves = Array.from(leafMap.values());
+    // 统计哪些 parent 有多条子章节或明确使用了分级分隔符
+    const parentGroups = new Map();
+    const standalone = [];
+
+    leaves.forEach(leaf => {
+      const parsed = parseChapterHierarchy(leaf.name);
+      if (parsed.parent) {
+        if (!parentGroups.has(parsed.parent)) {
+          parentGroups.set(parsed.parent, { parent: parsed.parent, total: 0, done: 0, children: [] });
+        }
+        const g = parentGroups.get(parsed.parent);
+        g.total += leaf.total;
+        g.done += leaf.done;
+        g.children.push(Object.assign({}, leaf, { shortName: parsed.child }));
+      } else {
+        standalone.push(leaf);
+      }
+    });
+
+    return { groups: Array.from(parentGroups.values()), standalone, allLeaves: leaves };
+  }
+
+  function getHistoryWrongCount() {
+    let cnt = 0;
+    state.questions.forEach(q => { if ((state.wrongStats[q.id]?.count || 0) > 0) cnt++; });
+    return cnt;
+  }
+
+  function getFilteredQuestions() {
+    let list = state.questions;
+    if (ui.scope === 'wrong') {
+      const s = new Set(state.wrongIds);
+      list = list.filter(q => s.has(q.id));
+      if (ui.wrongChapterFilter) list = list.filter(q => (q.chapter || '未分类题库') === ui.wrongChapterFilter);
+      if (ui.wrongKeywordFilter) {
+        const kw = ui.wrongKeywordFilter.toLowerCase();
+        list = list.filter(q => (`${q.question} ${q.analysis}`).toLowerCase().includes(kw));
+      }
+      if (ui.wrongSort === 'freq') {
+        list = [...list].sort((a, b) => ((state.wrongStats[b.id]?.count || 0) - (state.wrongStats[a.id]?.count || 0)));
+      }
+    } else {
+      if (ui.scope === 'favorite') {
+        const s = new Set(state.favoriteIds);
+        list = list.filter(q => s.has(q.id));
+      } else if (ui.scope.startsWith('chapter:')) {
+        const ch = ui.scope.slice(8);
+        list = list.filter(q => (q.chapter || '未分类题库') === ch);
+      } else if (ui.scope.startsWith('group:')) {
+        const grp = ui.scope.slice(6);
+        list = list.filter(q => parseChapterHierarchy(q.chapter || '未分类题库').parent === grp);
+      }
+      if (ui.onlyHistWrong) list = list.filter(q => (state.wrongStats[q.id]?.count || 0) > 0);
+      if (ui.normalSort === 'freq') {
+        list = [...list].sort((a, b) => ((state.wrongStats[b.id]?.count || 0) - (state.wrongStats[a.id]?.count || 0)));
+      }
+    }
+    if (ui.typeFilter !== 'all') list = list.filter(q => q.type === ui.typeFilter);
+    return list;
+  }
+
+  const getScopeKey = () => `${ui.scope}|${ui.typeFilter}|${ui.onlyHistWrong ? 'hw' : 'all'}`;
+
+  function applyTheme() {
+    document.body.classList.remove('theme-dark', 'theme-stealth');
+    const btn = document.getElementById('stealthBtn');
+    const brand = document.getElementById('brandTitle');
+    if (state.theme === 'stealth') {
+      document.body.classList.add('theme-stealth');
+      btn.textContent = '暗色';
+      brand.textContent = '技术规范文档 v2.4';
+      document.title = '技术规范文档 - 在线查阅';
+    } else if (state.theme === 'dark') {
+      document.body.classList.add('theme-dark');
+      btn.textContent = '默认';
+      brand.textContent = '建造师备考 · 智能题库';
+      document.title = '建造师备考 · 云同步智能刷题平台';
+    } else {
+      btn.textContent = '低调';
+      brand.textContent = '建造师备考 · 智能题库';
+      document.title = '建造师备考 · 云同步智能刷题平台';
+    }
+  }
+
+  /* ================= 侧边栏渲染（含可折叠章节目录） ================= */
+  function renderSidebar() {
+    const total = state.questions.length;
+    const doneCount = Object.values(state.records).filter(r => r && r.isCorrect != null).length;
+    const histWrongQCount = getHistoryWrongCount();
+    const histWrongTotalHits = Object.values(state.wrongStats).reduce((acc, s) => acc + (s?.count || 0), 0);
+
+    document.getElementById('totalStat').textContent = `已刷 ${doneCount}/${total}`;
+    const badge = document.getElementById('backupSummaryBadge');
+    if (badge) badge.textContent = `${total}题 · 错题${state.wrongIds.length} · 报告${state.aiReports.length}份`;
+
+    const quickItems = [
+      { id: 'all', title: '全部题库', count: total, cls: '' },
+      { id: 'wrong', title: '错题本（盲刷重练）', count: state.wrongIds.length, cls: state.wrongIds.length ? 'badge-danger' : '' },
+      { id: 'favorite', title: '我的收藏夹', count: state.favoriteIds.length, cls: '' }
+    ];
+    document.getElementById('quickNav').innerHTML = quickItems.map(item => `
+      <div class="nav-item ${ui.scope === item.id ? 'active' : ''}" data-scope="${item.id}">
+        <span class="nav-item-title">${item.title}</span>
+        <span class="badge ${item.cls}">${item.count}</span>
+      </div>
+    `).join('') + `
+      <div class="nav-item" id="sideDiagBtn" style="border-color:var(--border);background:var(--surface-2);margin-top:2px;">
+        <div class="nav-item-main">
+          <span class="nav-item-title" style="font-weight:600;color:var(--warning);">📊 薄弱点诊断与AI报告</span>
+          <span class="nav-item-sub">历史错${histWrongQCount}题(${histWrongTotalHits}次) · 报告${state.aiReports.length}份</span>
+        </div>
+        <span class="badge">查看</span>
+      </div>
+    `;
+
+    const tree = getChapterTree();
+    const toggleBtn = document.getElementById('toggleAllChaptersBtn');
+    const hasAnyGroup = tree.groups.length > 0;
+    const allCollapsed = hasAnyGroup
+      ? tree.groups.every(g => state.collapsedGroups[g.parent])
+      : Boolean(state.allChaptersCollapsed);
+    toggleBtn.textContent = allCollapsed ? '展开全部' : '折叠全部';
+
+    const chContainer = document.getElementById('chapterNav');
+    if (!tree.allLeaves.length) {
+      chContainer.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--text-muted);">暂无题库，请导入或粘贴 JSON</div>`;
+      return;
+    }
+
+    let html = '';
+    // 1. 渲染分级可折叠章节组
+    tree.groups.forEach(g => {
+      const isCollapsed = Boolean(state.collapsedGroups[g.parent]);
+      const groupScope = 'group:' + g.parent;
+      const isGroupActive = ui.scope === groupScope;
+      const childrenHtml = g.children.map(ch => {
+        const chScope = 'chapter:' + ch.name;
+        return `
+          <div class="nav-item tree-child-item ${ui.scope === chScope ? 'active' : ''}" data-scope="${esc(chScope)}">
+            <div class="nav-item-main">
+              <span class="nav-item-title" title="${esc(ch.name)}">${esc(ch.shortName)}</span>
+              <span class="nav-item-sub">${ch.done}/${ch.total}</span>
+            </div>
+            <button class="chapter-del" data-del-chapter="${esc(ch.name)}" title="删除该小节">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      html += `
+        <div class="tree-group">
+          <div class="tree-parent ${isGroupActive ? 'active' : ''}" data-scope="${esc(groupScope)}">
+            <span class="tree-arrow ${isCollapsed ? 'collapsed' : ''}" data-toggle-group="${esc(g.parent)}" title="展开/折叠子章节">▾</span>
+            <div class="nav-item-main">
+              <span class="nav-item-title" title="${esc(g.parent)}">${esc(g.parent)}</span>
+              <span class="nav-item-sub">共 ${g.children.length} 节 · 已刷 ${g.done}/${g.total}</span>
+            </div>
+            <button class="chapter-del" data-del-group="${esc(g.parent)}" title="删除整个章节组">✕</button>
+          </div>
+          <div class="tree-children ${isCollapsed ? 'collapsed' : ''}">
+            ${childrenHtml}
+          </div>
+        </div>
+      `;
+    });
+
+    // 2. 渲染无二级分隔符的独立章节（受“折叠全部”控制）
+    if (tree.standalone.length) {
+      if (state.allChaptersCollapsed) {
+        html += `<div style="padding:8px;font-size:12px;color:var(--text-muted);text-align:center;">已折叠 ${tree.standalone.length} 个独立章节（点击右上角“展开全部”）</div>`;
+      } else {
+        html += tree.standalone.map(ch => {
+          const scopeVal = 'chapter:' + ch.name;
+          return `
+            <div class="nav-item ${ui.scope === scopeVal ? 'active' : ''}" data-scope="${esc(scopeVal)}">
+              <div class="nav-item-main">
+                <span class="nav-item-title" title="${esc(ch.name)}">${esc(ch.name)}</span>
+                <span class="nav-item-sub">已刷 ${ch.done} / ${ch.total}</span>
+              </div>
+              <button class="chapter-del" data-del-chapter="${esc(ch.name)}" title="删除该分类">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    chContainer.innerHTML = html;
+  }
+
+  function renderWrongBar() {
+    const bar = document.getElementById('wrongBar');
+    const show = ui.scope === 'wrong' && ui.mode !== 'exam';
+    bar.style.display = show ? 'flex' : 'none';
+    if (!show) return;
+
+    document.getElementById('wrongRemoveRuleSelect').value = String(state.wrongRemoveRule);
+    document.getElementById('wrongSortSelect').value = ui.wrongSort;
+
+    const chips = [];
+    if (ui.wrongChapterFilter) chips.push(`<span class="filter-chip">专题：${esc(ui.wrongChapterFilter)} <button data-clear-wrong-filter="chapter">✕</button></span>`);
+    if (ui.wrongKeywordFilter) chips.push(`<span class="filter-chip">考点：${esc(ui.wrongKeywordFilter)} <button data-clear-wrong-filter="keyword">✕</button></span>`);
+    document.getElementById('wrongSubFilterWrap').innerHTML = chips.join(' ');
+  }
+
+  function renderWorkspace() {
+    document.querySelectorAll('#modeTabs .mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === ui.mode));
+    document.querySelectorAll('#typeFilters .pill[data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === ui.typeFilter));
+
+    const isExamActive = ui.mode === 'exam' && ui.exam.active;
+    document.getElementById('typeFilters').style.display = ui.mode === 'exam' ? 'none' : 'flex';
+    document.getElementById('examBar').style.display = isExamActive ? 'flex' : 'none';
+
+    const histPill = document.getElementById('histWrongPill');
+    const normalSortSel = document.getElementById('normalSortSelect');
+    if (histPill && normalSortSel) {
+      const showNormalExtra = ui.scope !== 'wrong' && ui.mode !== 'exam';
+      histPill.style.display = showNormalExtra ? 'inline-block' : 'none';
+      normalSortSel.style.display = showNormalExtra ? 'inline-block' : 'none';
+      histPill.classList.toggle('active', ui.onlyHistWrong);
+      histPill.textContent = `曾做错(${getHistoryWrongCount()})`;
+      normalSortSel.value = ui.normalSort;
+    }
+
+    renderWrongBar();
+    if (ui.mode === 'exam') { renderExamWorkspace(); return; }
+
+    const list = getFilteredQuestions();
+    const container = document.getElementById('workspace');
+
+    if (!list.length) {
+      let title = '当前分类下暂无题目', sub = '点击顶部“＋ 导入题库”或“📋 粘贴导入”，导入后会自动按章节、题型与题号智能归类排序。';
+      let extraBtn = '';
+      if (ui.scope === 'wrong') {
+        if (ui.wrongChapterFilter || ui.wrongKeywordFilter) {
+          title = '该筛选条件下已无错题';
+          sub = '你已攻克该专题/考点下的所有错题（历史累计错次记录仍永久保留）！';
+          extraBtn = `<button class="btn btn-primary" style="margin-top:14px;" id="resetWrongSubFilterBtn">查看全部错题</button>`;
+        } else {
+          title = '错题本为空';
+          sub = '当前所有错题已全部移出！历史累计错题次数与 AI 诊断报告依然永久保留。';
+        }
+      } else if (ui.onlyHistWrong) {
+        title = '当前分类下暂无历史做错记录';
+        sub = '该范围内还没有曾做错过的题目。';
+      } else if (ui.scope === 'favorite') {
+        title = '收藏夹为空';
+        sub = '刷题时点击题目右上角的“☆ 收藏”即可加入重点复习列表。';
+      }
+      container.innerHTML = `<div class="card empty-state"><h3>${title}</h3><p style="font-size:13.5px;margin:0;">${sub}</p>${extraBtn}</div>`;
+      document.getElementById('resetWrongSubFilterBtn')?.addEventListener('click', () => {
+        ui.wrongChapterFilter = ''; ui.wrongKeywordFilter = ''; ui.currentIndex = 0; renderWorkspace();
+      });
+      return;
+    }
+
+    if (ui.currentIndex >= list.length) ui.currentIndex = list.length - 1;
+    if (ui.currentIndex < 0) ui.currentIndex = 0;
+
+    const q = list[ui.currentIndex];
+    const isWrongScope = ui.scope === 'wrong';
+    const rec = isWrongScope ? ui.wrongSessionRecords[q.id] : state.records[q.id];
+    const isSubmitted = ui.mode === 'recite' || (rec && rec.isCorrect != null);
+    const isFav = state.favoriteIds.includes(q.id);
+    const isWrong = state.wrongIds.includes(q.id);
+    const wStat = state.wrongStats[q.id];
+    const cumWrongCount = wStat ? (wStat.count || 0) : 0;
+    const isPendingRemove = ui.pendingRemoveIds.has(q.id);
+
+    if (!isSubmitted && ui.tempSelectionQId !== q.id) {
+      ui.tempSelection = [];
+      ui.tempCaseText = (rec && rec.caseText) ? rec.caseText : '';
+      ui.tempSelectionQId = q.id;
+    }
+
+    const typeMap = { single: '单选题', multiple: '多选题', case: '案例分析' };
+    const correctAns = (q.answer || []).map(a => String(a).trim().toUpperCase());
+    const userAns = isSubmitted && rec ? (rec.userAnswer || []) : ui.tempSelection;
+
+    let bodyHtml = '';
+    if (q.type === 'case') {
+      const savedText = isSubmitted && rec ? (rec.caseText || '') : ui.tempCaseText;
+      if (ui.mode === 'practice' && !isSubmitted) {
+        bodyHtml = `<div class="case-area"><textarea class="case-textarea" id="caseInput" placeholder="请在此手打默写你的答题要点，提交后系统将自动比对参考答案与得分关键词...">${esc(savedText)}</textarea></div>`;
+      } else {
+        const pointsHtml = (q.answer || []).map((pt, idx) => {
+          const hit = ui.mode === 'practice' && checkCasePointHit(savedText, pt);
+          return `<div class="case-point ${hit ? 'hit' : ''}"><strong>得分点 ${idx + 1}${hit ? ' ✓ 命中' : ''}：</strong>${highlightAnalysis(pt)}</div>`;
+        }).join('');
+        bodyHtml = ui.mode === 'recite'
+          ? `<div class="case-box" style="margin-bottom:16px;"><div class="case-box-title">参考答案与核心得分点</div>${pointsHtml || '暂无参考答案'}</div>`
+          : `<div class="case-compare" style="margin-bottom:16px;">
+              <div class="case-box"><div class="case-box-title">你的默写答案</div><div style="white-space:pre-wrap;font-size:14px;line-height:1.7;">${savedText ? esc(savedText) : '<span style="color:var(--text-muted)">（未填写内容）</span>'}</div></div>
+              <div class="case-box"><div class="case-box-title">参考答案与得分点对比</div>${pointsHtml}</div>
+            </div>`;
+      }
+    } else {
+      bodyHtml = `<div class="options-list">` + (q.options || []).map((opt, idx) => {
+        const key = getOptionKey(opt, idx), text = getOptionText(opt);
+        let cls = 'option-item';
+        if (isSubmitted) {
+          cls += ' locked';
+          const inC = correctAns.includes(key), inU = userAns.includes(key);
+          if (ui.mode === 'recite') { if (inC) cls += ' correct'; }
+          else if (inC && inU) cls += ' correct';
+          else if (!inC && inU) cls += ' wrong';
+          else if (inC && !inU) cls += ' missed';
+        } else if (userAns.includes(key)) cls += ' selected';
+        return `<div class="${cls}" data-opt-key="${key}"><span class="option-key">${key}</span><span class="option-text">${esc(text)}</span></div>`;
+      }).join('') + `</div>`;
+    }
+
+    let actionLeft = '';
+    if (ui.mode === 'practice') {
+      if (!isSubmitted) {
+        actionLeft = `<button class="btn btn-primary" id="submitBtn">提交答案</button>`;
+      } else {
+        actionLeft = `<button class="btn" id="redoBtn">再练一遍</button>`;
+        if (q.type === 'case') {
+          actionLeft += `
+            <button class="btn btn-sm ${rec && rec.isCorrect === true ? 'btn-success' : ''}" id="caseMarkOkBtn">✓ 标为掌握</button>
+            <button class="btn btn-sm ${rec && rec.isCorrect === false ? 'btn-danger' : ''}" id="caseMarkErrBtn">✕ 仍未掌握</button>
+          `;
+        }
+        if (isWrongScope && isPendingRemove) {
+          actionLeft += `<button class="btn btn-sm btn-warning" id="keepWrongBtn">保留在错题本</button>`;
+        }
+      }
+    }
+
+    let analysisHtml = '';
+    if (isSubmitted) {
+      let statusHtml = '';
+      const wrongCountNote = cumWrongCount > 0 ? `（历史累计做错 ${cumWrongCount} 次）` : '';
+      if (ui.mode === 'recite') {
+        statusHtml = `<span class="result-pill info">📖 背题模式 · 正确答案：${q.type === 'case' ? '见上方得分点' : esc(correctAns.join('、'))}${wrongCountNote}</span>`;
+      } else if (q.type === 'case') {
+        if (rec && rec.isCorrect === true) {
+          statusHtml = isPendingRemove
+            ? `<span class="result-pill ok">✓ 已掌握！切下一题时自动移出错题本（累计错次仍保留）</span>`
+            : `<span class="result-pill ok">✓ 已自评掌握${wrongCountNote}</span>`;
+        } else {
+          statusHtml = `<span class="result-pill info">📝 请对照得分点自评${wrongCountNote}</span>`;
+        }
+      } else if (rec && rec.isCorrect) {
+        if (isWrongScope) {
+          if (isPendingRemove) {
+            statusHtml = `<span class="result-pill ok">✓ 盲刷答对！切下一题时自动移出错题本 · 答案：${esc(correctAns.join('、'))}${wrongCountNote}</span>`;
+          } else {
+            const curStreak = wStat ? wStat.streak : 1;
+            statusHtml = `<span class="result-pill ok">✓ 答对（连续 ${curStreak}/${state.wrongRemoveRule} 次），再答对 1 次自动移出 · 答案：${esc(correctAns.join('、'))}</span>`;
+          }
+        } else {
+          statusHtml = `<span class="result-pill ok">✓ 回答正确！答案：${esc(correctAns.join('、'))}${wrongCountNote}</span>`;
+        }
+      } else {
+        statusHtml = `<span class="result-pill err">✕ 回答错误${wrongCountNote} · 你的答案：${esc(userAns.join('、') || '未选')} ｜ 正确答案：${esc(correctAns.join('、'))}</span>`;
+      }
+      analysisHtml = `<div class="analysis-box"><div class="analysis-header">${statusHtml}</div><div class="analysis-content"><strong>【解析与规范依据】</strong>\n${highlightAnalysis(q.analysis)}</div></div>`;
+    }
+
+    let wrongBadgeHtml = '';
+    if (cumWrongCount > 0) {
+      wrongBadgeHtml = isWrong
+        ? `<span class="wrong-count-tag">累计错 ${cumWrongCount} 次</span>`
+        : `<span class="wrong-count-tag history-cleared">历史错 ${cumWrongCount} 次（已移出）</span>`;
+    }
+
+    const wrongBookActionBtn = isWrong
+      ? `<button class="btn btn-sm btn-danger" id="removeWrongBtn">移出错题本</button>`
+      : (cumWrongCount > 0 ? `<button class="btn btn-sm" id="reAddWrongBtn">＋ 放回错题本</button>` : '');
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="q-meta">
+          <div class="q-meta-left">
+            <span class="q-index">${ui.currentIndex + 1} / ${list.length}</span>
+            <span class="type-tag ${q.type}">${typeMap[q.type] || '题目'}</span>
+            <span class="chapter-tag">${esc(q.chapter || '未分类')}</span>
+            ${wrongBadgeHtml}
+          </div>
+          <div class="q-meta-right">
+            ${wrongBookActionBtn}
+            <button class="btn btn-sm ${isFav ? 'btn-primary' : ''}" id="favBtn">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+          </div>
+        </div>
+        <div class="q-stem">${esc(q.question)}</div>
+        ${bodyHtml}
+        <div class="action-bar">
+          <div class="action-group">${actionLeft}</div>
+          <div class="action-group">
+            <button class="btn" id="prevBtn" ${ui.currentIndex === 0 ? 'disabled' : ''}>← 上一题</button>
+            <button class="btn btn-primary" id="nextBtn" ${ui.currentIndex === list.length - 1 && !isPendingRemove ? 'disabled' : ''}>${ui.currentIndex === list.length - 1 && isPendingRemove ? '完成并移出 ✓' : '下一题 →'}</button>
+          </div>
+        </div>
+        ${analysisHtml}
+      </div>
+    `;
+
+    if (!isSubmitted && q.type !== 'case') {
+      document.querySelectorAll('.option-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.optKey;
+          if (q.type === 'single') ui.tempSelection = [key];
+          else {
+            const i = ui.tempSelection.indexOf(key);
+            if (i >= 0) ui.tempSelection.splice(i, 1);
+            else ui.tempSelection.push(key);
+          }
+          renderWorkspace();
+        });
+      });
+    }
+    const caseInput = document.getElementById('caseInput');
+    if (caseInput) caseInput.addEventListener('input', e => { ui.tempCaseText = e.target.value; });
+    document.getElementById('submitBtn')?.addEventListener('click', () => submitCurrentQuestion(q));
+    document.getElementById('redoBtn')?.addEventListener('click', () => {
+      if (isWrongScope) { delete ui.wrongSessionRecords[q.id]; ui.pendingRemoveIds.delete(q.id); }
+      else delete state.records[q.id];
+      ui.tempSelection = []; ui.tempCaseText = ''; ui.tempSelectionQId = q.id;
+      saveState(); renderSidebar(); renderWorkspace();
+    });
+    document.getElementById('keepWrongBtn')?.addEventListener('click', () => {
+      ui.pendingRemoveIds.delete(q.id);
+      if (state.wrongStats[q.id]) state.wrongStats[q.id].streak = 0;
+      saveState(); renderWorkspace();
+      showToast('已取消自动移出，保留在错题本中');
+    });
+    document.getElementById('caseMarkOkBtn')?.addEventListener('click', () => {
+      const targetRec = isWrongScope ? ui.wrongSessionRecords : state.records;
+      targetRec[q.id] = Object.assign({}, targetRec[q.id], { isCorrect: true });
+      state.records[q.id] = Object.assign({}, state.records[q.id], { isCorrect: true });
+      handleCorrectInWrongScope(q);
+      saveState(); renderSidebar(); renderWorkspace();
+    });
+    document.getElementById('caseMarkErrBtn')?.addEventListener('click', () => {
+      const targetRec = isWrongScope ? ui.wrongSessionRecords : state.records;
+      targetRec[q.id] = Object.assign({}, targetRec[q.id], { isCorrect: false });
+      state.records[q.id] = Object.assign({}, state.records[q.id], { isCorrect: false });
+      ui.pendingRemoveIds.delete(q.id);
+      recordMistake(q, []);
+      saveState(); renderSidebar(); renderWorkspace(); showToast('已累计记入错题次数');
+    });
+    document.getElementById('favBtn')?.addEventListener('click', () => {
+      const i = state.favoriteIds.indexOf(q.id);
+      if (i >= 0) { state.favoriteIds.splice(i, 1); showToast('已取消收藏'); }
+      else { state.favoriteIds.push(q.id); showToast('已加入收藏夹'); }
+      saveState(); renderSidebar(); renderWorkspace();
+    });
+    document.getElementById('removeWrongBtn')?.addEventListener('click', () => {
+      removeQuestionFromWrongBook(q.id);
+      saveState(); renderSidebar(); renderWorkspace();
+      showToast(`已移出错题本（累计错 ${cumWrongCount} 次的记录仍永久保留）`);
+    });
+    document.getElementById('reAddWrongBtn')?.addEventListener('click', () => {
+      if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+      if (state.wrongStats[q.id]) state.wrongStats[q.id].streak = 0;
+      saveState(); renderSidebar(); renderWorkspace();
+      showToast('已重新放回错题本');
+    });
+    document.getElementById('prevBtn')?.addEventListener('click', () => goQuestion(ui.currentIndex - 1));
+    document.getElementById('nextBtn')?.addEventListener('click', () => {
+      if (ui.currentIndex === list.length - 1 && isPendingRemove) {
+        flushPendingRemovals(); renderWorkspace();
+        showToast('恭喜！该题已移出错题本（累计错次记录仍保留）');
+      } else goQuestion(ui.currentIndex + 1);
+    });
+  }
+
+  function handleCorrectInWrongScope(q) {
+    if (ui.scope !== 'wrong') return;
+    const st = state.wrongStats[q.id] || { count: 1, streak: 0, lastWrongAns: [], missType: null };
+    st.streak = (st.streak || 0) + 1;
+    state.wrongStats[q.id] = st;
+    if (st.streak >= state.wrongRemoveRule) ui.pendingRemoveIds.add(q.id);
+  }
+
+  function submitCurrentQuestion(q) {
+    const isWrongScope = ui.scope === 'wrong';
+    if (q.type === 'case') {
+      const text = (document.getElementById('caseInput')?.value || ui.tempCaseText || '').trim();
+      const totalPts = (q.answer || []).length;
+      let hitPts = 0;
+      (q.answer || []).forEach(pt => { if (checkCasePointHit(text, pt)) hitPts++; });
+      const autoPass = totalPts > 0 && hitPts >= Math.ceil(totalPts * 0.6);
+      const recObj = { userAnswer: [], caseText: text, isCorrect: autoPass };
+      if (isWrongScope) ui.wrongSessionRecords[q.id] = recObj;
+      state.records[q.id] = recObj;
+      if (autoPass) handleCorrectInWrongScope(q);
+      else { ui.pendingRemoveIds.delete(q.id); recordMistake(q, []); }
+    } else {
+      if (!ui.tempSelection.length) { showToast('请先选择一个答案'); return; }
+      const correctAns = (q.answer || []).map(a => String(a).trim().toUpperCase());
+      const isCorrect = arraysEqual(ui.tempSelection, correctAns);
+      const recObj = { userAnswer: [...ui.tempSelection].sort(), isCorrect };
+      if (isWrongScope) ui.wrongSessionRecords[q.id] = recObj;
+      state.records[q.id] = recObj;
+      if (isCorrect) handleCorrectInWrongScope(q);
+      else { ui.pendingRemoveIds.delete(q.id); recordMistake(q, ui.tempSelection); }
+    }
+    saveState(); renderSidebar(); renderWorkspace();
+  }
+
+  function goQuestion(idx) {
+    const hadPending = ui.pendingRemoveIds.size > 0;
+    flushPendingRemovals();
+    const list = getFilteredQuestions();
+    if (!list.length) { renderWorkspace(); return; }
+    let targetIdx = idx;
+    if (hadPending && idx > ui.currentIndex) targetIdx = Math.max(0, idx - 1);
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    ui.currentIndex = targetIdx;
+    ui.tempSelectionQId = null;
+    state.lastPos[getScopeKey()] = targetIdx;
+    saveState(); renderWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================= 轻量 Markdown 渲染器（用于 AI 诊断报告阅读） ================= */
+  function renderSimpleMarkdown(mdText) {
+    const lines = String(mdText || '').replace(/\r\n/g, '\n').split('\n');
+    let html = '';
+    let inUl = false;
+    let inOl = false;
+    let tableRows = [];
+
+    const closeLists = () => {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (inOl) { html += '</ol>'; inOl = false; }
+    };
+    const flushTable = () => {
+      if (!tableRows.length) return;
+      html += '<table>';
+      tableRows.forEach((rowStr, idx) => {
+        const cells = rowStr.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        // 跳过分隔线 |---|---|
+        if (idx === 1 && cells.every(c => /^[:\-]+$/.test(c))) return;
+        const tag = idx === 0 ? 'th' : 'td';
+        html += '<tr>' + cells.map(c => `<${tag}>${inlineMd(c)}</${tag}>`).join('') + '</tr>';
+      });
+      html += '</table>';
+      tableRows = [];
+    };
+    const inlineMd = s => esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<mark class="kw">$1</mark>');
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (line.startsWith('|') && line.endsWith('|')) {
+        closeLists();
+        tableRows.push(line);
+        continue;
+      } else {
+        flushTable();
+      }
+
+      if (!line) {
+        closeLists();
+        continue;
+      }
+      if (/^#{1,4}\s+/.test(line)) {
+        closeLists();
+        const title = line.replace(/^#{1,4}\s+/, '');
+        html += `<h3>${inlineMd(title)}</h3>`;
+      } else if (/^>\s?/.test(line)) {
+        closeLists();
+        html += `<blockquote>${inlineMd(line.replace(/^>\s?/, ''))}</blockquote>`;
+      } else if (/^[\*\-\•]\s+/.test(line)) {
+        if (inOl) { html += '</ol>'; inOl = false; }
+        if (!inUl) { html += '<ul>'; inUl = true; }
+        html += `<li>${inlineMd(line.replace(/^[\*\-\•]\s+/, ''))}</li>`;
+      } else if (/^\d+[\.\、\)]\s+/.test(line)) {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (!inOl) { html += '<ol>'; inOl = true; }
+        html += `<li>${inlineMd(line.replace(/^\d+[\.\、\)]\s+/, ''))}</li>`;
+      } else {
+        closeLists();
+        html += `<p>${inlineMd(line)}</p>`;
+      }
+    }
+    closeLists();
+    flushTable();
+    return html;
+  }
+
+  /* ================= 薄弱知识分析看板 & AI 报告存档 ================= */
+  function analyzeWeaknesses(targetMode) {
+    const activeWrongSet = new Set(state.wrongIds);
+    const targetQuestions = state.questions.filter(q => {
+      if (targetMode === 'active') return activeWrongSet.has(q.id);
+      return (state.wrongStats[q.id]?.count || 0) > 0;
+    });
+    const targetSet = new Set(targetQuestions.map(q => q.id));
+
+    const chMap = new Map();
+    state.questions.forEach(q => {
+      const ch = q.chapter || '未分类题库';
+      if (!chMap.has(ch)) chMap.set(ch, { name: ch, total: 0, attempted: 0, wrongCount: 0, totalMistakeHits: 0 });
+      const item = chMap.get(ch);
+      item.total++;
+      if (state.records[q.id] && state.records[q.id].isCorrect != null) item.attempted++;
+      if (targetSet.has(q.id)) {
+        item.wrongCount++;
+        item.totalMistakeHits += (state.wrongStats[q.id]?.count || 1);
+      }
+    });
+
+    const chapterStats = Array.from(chMap.values())
+      .filter(c => c.wrongCount > 0)
+      .map(c => {
+        const denom = Math.max(c.attempted, c.wrongCount, 1);
+        const errRate = Math.round((c.wrongCount / denom) * 100);
+        return Object.assign(c, { errRate });
+      })
+      .sort((a, b) => (b.totalMistakeHits - a.totalMistakeHits) || (b.wrongCount - a.wrongCount));
+
+    const typeCounts = { single: 0, multiple: 0, case: 0 };
+    let multiPartialCount = 0, multiWrongCount = 0, totalHits = 0;
+
+    targetQuestions.forEach(q => {
+      typeCounts[q.type] = (typeCounts[q.type] || 0) + 1;
+      const st = state.wrongStats[q.id];
+      totalHits += (st?.count || 1);
+      if (q.type === 'multiple') {
+        if (st?.missType === 'partial') multiPartialCount++;
+        else multiWrongCount++;
+      }
+    });
+
+    const kwFreq = new Map();
+    const ignoreTerms = new Set(['规范依据', '易错坑点', '规范术语', '核心得分点', '正确做法', '不妥之处', '本题考查', '正确答案', '解析与规范依据']);
+    targetQuestions.forEach(q => {
+      const text = `${q.question || ''} ${q.analysis || ''}`;
+      const weight = state.wrongStats[q.id]?.count || 1;
+      const foundInQ = new Set();
+      (text.match(/【([^】]{2,14})】|《([^》]{2,18})》/g) || []).forEach(m => {
+        const clean = m.replace(/^[【《]|[】》]$/g, '').trim();
+        if (clean.length >= 2 && !ignoreTerms.has(clean)) foundInQ.add(clean);
+      });
+      if (foundInQ.size < 2) {
+        (text.match(/\d+(?:\.\d+)?\s*(?:日|天|个月|年|mm|cm|m|MPa|kPa|ppm|℃|%|倍)/g) || []).forEach(nm => foundInQ.add(nm.replace(/\s+/g, '')));
+      }
+      foundInQ.forEach(kw => kwFreq.set(kw, (kwFreq.get(kw) || 0) + weight));
+    });
+
+    const topKeywords = Array.from(kwFreq.entries())
+      .map(([kw, count]) => ({ kw, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12);
+
+    const stubbornQuestions = targetQuestions
+      .filter(q => (state.wrongStats[q.id]?.count || 1) >= 2)
+      .sort((a, b) => (state.wrongStats[b.id]?.count || 1) - (state.wrongStats[a.id]?.count || 1));
+
+    return { targetQuestions, totalWrong: targetQuestions.length, totalHits, chapterStats, typeCounts, multiPartialCount, multiWrongCount, topKeywords, stubbornQuestions };
+  }
+
+  function openDiagModal() {
+    flushPendingRemovals();
+    const histCount = getHistoryWrongCount();
+    const activeCount = state.wrongIds.length;
+    const reportCount = state.aiReports.length;
+    const body = document.getElementById('diagBody');
+
+    const tabsHtml = `
+      <div class="diag-tabs">
+        <button class="diag-tab ${ui.diagMode === 'history' ? 'active' : ''}" data-diag-mode="history">历史累计错题（${histCount}题）</button>
+        <button class="diag-tab ${ui.diagMode === 'active' ? 'active' : ''}" data-diag-mode="active">当前错题本（${activeCount}题）</button>
+        <button class="diag-tab ${ui.diagMode === 'reports' ? 'active' : ''}" data-diag-mode="reports">📝 AI诊断报告档案（${reportCount}份）</button>
+      </div>
+    `;
+
+    // 视图 3：AI 诊断报告直接保存在刷题平台上查看与管理
+    if (ui.diagMode === 'reports') {
+      const listHtml = state.aiReports.length
+        ? state.aiReports.map(rep => `
+            <div class="report-card">
+              <div class="report-card-header">
+                <div>
+                  <strong style="font-size:15px;">${esc(rep.title)}</strong>
+                  <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">${esc(rep.createdAt)}</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-xs" data-copy-report="${esc(rep.id)}">复制全文</button>
+                  <button class="btn btn-xs btn-danger" data-del-report="${esc(rep.id)}">删除</button>
+                </div>
+              </div>
+              <div class="md-render">${renderSimpleMarkdown(rep.content)}</div>
+            </div>
+          `).join('')
+        : `<div class="empty-state" style="padding:28px 16px;"><h3>暂无已保存的 AI 诊断报告</h3><p style="font-size:13px;margin:0;">你可以先在“历史累计错题”标签页点击“📋 一键复制错题包”发给 AI 分析，然后把 AI 的回复粘贴到上方保存，即可随时在手机和电脑上直接查阅！</p></div>`;
+
+      body.innerHTML = `
+        ${tabsHtml}
+        <div class="case-box highlight-box">
+          <div class="case-box-title">
+            <span>➕ 保存新的 AI 薄弱点诊断报告（支持同步到手机/电脑）</span>
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <input type="text" class="form-control" id="newReportTitleInput" value="${new Date().toISOString().slice(0,10)} 机电薄弱知识诊断报告" placeholder="输入报告标题">
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <textarea class="case-textarea" id="newReportContentInput" style="min-height:110px;" placeholder="把 AI 生成的薄弱点分析、易混淆对比表、记忆口诀直接粘贴到这里，支持 Markdown 标题与表格自动排版..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-sm btn-primary" id="saveNewReportBtn">💾 保存报告到刷题平台</button>
+          </div>
+        </div>
+        ${listHtml}
+      `;
+
+      bindDiagTabEvents(body);
+      document.getElementById('saveNewReportBtn')?.addEventListener('click', () => {
+        const title = (document.getElementById('newReportTitleInput').value || '').trim() || `${new Date().toISOString().slice(0,10)} 诊断报告`;
+        const content = (document.getElementById('newReportContentInput').value || '').trim();
+        if (!content) { showToast('请先粘贴 AI 的分析内容'); return; }
+        state.aiReports.unshift({
+          id: 'rep_' + Date.now(),
+          title,
+          createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+          content
+        });
+        saveState();
+        renderSidebar();
+        openDiagModal();
+        showToast('AI 诊断报告已保存！以后可随时在平台上直接查看');
+      });
+
+      body.querySelectorAll('[data-del-report]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!confirm('确定删除这份 AI 诊断报告吗？')) return;
+          state.aiReports = state.aiReports.filter(r => r.id !== btn.dataset.delReport);
+          saveState();
+          renderSidebar();
+          openDiagModal();
+          showToast('已删除报告');
+        });
+      });
+
+      body.querySelectorAll('[data-copy-report]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rep = state.aiReports.find(r => r.id === btn.dataset.copyReport);
+          if (rep) copyTextToClipboard(rep.content).then(() => showToast('报告全文已复制'));
+        });
+      });
+
+      openModal('diagModal');
+      return;
+    }
+
+    const res = analyzeWeaknesses(ui.diagMode);
+    const activeWrongSet = new Set(state.wrongIds);
+
+    if (!res.totalWrong) {
+      const emptyMsg = ui.diagMode === 'active'
+        ? '当前错题本已全部清空！你可以切换到上方“历史累计错题”或“AI诊断报告档案”查看记录。'
+        : '暂无任何历史做错记录，去刷题或模拟考试检验掌握情况吧！';
+      body.innerHTML = `${tabsHtml}<div class="empty-state" style="padding:36px 16px;"><h3>暂无对应错题数据 🎉</h3><p style="font-size:13.5px;margin:0;">${emptyMsg}</p></div>`;
+      bindDiagTabEvents(body);
+      openModal('diagModal');
+      return;
+    }
+
+    const topChName = res.chapterStats[0] ? res.chapterStats[0].name : '暂无';
+    const maxChHits = res.chapterStats[0] ? res.chapterStats[0].totalMistakeHits : 1;
+
+    const chOptionsForAi = res.chapterStats.map(c =>
+      `<option value="${esc(c.name)}">仅复盘：${esc(c.name)}（${c.wrongCount}题 / 累计错${c.totalMistakeHits}次）</option>`
+    ).join('');
+
+    const chListHtml = res.chapterStats.map((c, idx) => {
+      const barPct = Math.max(10, Math.round((c.totalMistakeHits / maxChHits) * 100));
+      const rankTag = idx < 3 ? `<span class="rank-badge">薄弱 TOP ${idx + 1}</span>` : '';
+      const drillBtn = ui.diagMode === 'history'
+        ? `<button class="btn btn-xs btn-primary" data-drill-hist-chapter="${esc(c.name)}">筛选本章曾错题</button>`
+        : `<button class="btn btn-xs btn-primary" data-drill-chapter="${esc(c.name)}">专攻本章错题</button>`;
+      return `
+        <div class="diag-row">
+          <div class="diag-row-top">
+            <div class="diag-ch-name">${rankTag}<span>${esc(c.name)}</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;color:var(--text-muted);">涉及 <strong>${c.wrongCount}</strong> 题 · 累计错 <strong style="color:var(--danger);">${c.totalMistakeHits}</strong> 次</span>
+              ${drillBtn}
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${barPct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const multiSummary = res.typeCounts.multiple > 0
+      ? `其中多选题共 <strong>${res.typeCounts.multiple}</strong> 题：选错/多选（概念混淆）<strong>${res.multiWrongCount}</strong> 题，漏选（记忆不全）<strong>${res.multiPartialCount}</strong> 题。`
+      : '暂无多选题失分。';
+
+    const kwHtml = res.topKeywords.length
+      ? `<div class="kw-cloud">` + res.topKeywords.map(item =>
+          `<button class="kw-tag" data-drill-kw="${esc(item.kw)}" title="点击筛选包含该考点的错题">${esc(item.kw)} <span class="cnt">错${item.count}次</span></button>`
+        ).join('') + `</div>`
+      : `<div style="font-size:13px;color:var(--text-muted);">当前错题解析中暂无高频标签，建议使用下方“一键复制错题包”让 AI 帮你深度归纳。</div>`;
+
+    const stubbornHtml = res.stubbornQuestions.length
+      ? res.stubbornQuestions.slice(0, 10).map(q => {
+          const cnt = state.wrongStats[q.id]?.count || 2;
+          const inBook = activeWrongSet.has(q.id);
+          const statusTag = inBook ? `<span class="status-mini in">在错题本</span>` : `<span class="status-mini out">已移出</span>`;
+          const actionBtn = inBook
+            ? `<button class="btn btn-xs" data-jump-wrong-id="${esc(q.id)}">立即重练</button>`
+            : `<button class="btn btn-xs btn-warning" data-readd-stubborn-id="${esc(q.id)}">放回重练</button>`;
+          return `
+            <div class="stubborn-item">
+              <span class="wrong-count-tag">累计错 ${cnt} 次</span>
+              ${statusTag}
+              <span class="stubborn-q" title="${esc(q.question)}">${esc(q.question.replace(/\s+/g, ' '))}</span>
+              ${actionBtn}
+            </div>
+          `;
+        }).join('')
+      : `<div style="font-size:13px;color:var(--text-muted);">暂无累计做错 ≥ 2 次的顽固错题，继续保持！</div>`;
+
+    body.innerHTML = `
+      ${tabsHtml}
+      <div class="case-box highlight-box">
+        <div class="case-box-title">
+          <span>🤖 AI 深度复盘与保存（分析后可存回平台直接查看）</span>
+          <button class="btn btn-xs btn-success" id="jumpToSaveReportBtn">➕ 去粘贴保存 AI 报告</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--text);">
+          第 1 步：点击下方按钮复制错题包发给 AI；第 2 步：收到 AI 总结后，点击右上角 <strong>“➕ 去粘贴保存 AI 报告”</strong>，即可永久保存在平台上随时查阅。
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select class="mini-select" id="aiPackScopeSelect" style="padding:6px 10px;font-size:13px;max-width:280px;">
+            <option value="all">${ui.diagMode === 'history' ? '全部历史错题' : '全部当前错题'}（共 ${res.totalWrong} 题）</option>
+            ${chOptionsForAi}
+          </select>
+          <button class="btn btn-sm btn-primary" id="copyAiPackBtn">📋 一键复制错题包（发给 AI 总结）</button>
+        </div>
+      </div>
+
+      <div class="score-summary" style="margin:0;">
+        <div class="stat-card"><div class="stat-val" style="color:var(--danger);">${res.totalWrong}</div><div class="stat-label">${ui.diagMode === 'history' ? '历史错题总数' : '当前待攻克'}</div></div>
+        <div class="stat-card"><div class="stat-val">${res.totalHits}</div><div class="stat-label">累计踩坑总人次</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--warning);">${res.stubbornQuestions.length}</div><div class="stat-label">顽固错题(≥2次)</div></div>
+        <div class="stat-card"><div class="stat-val" style="font-size:14px;line-height:28px;" title="${esc(topChName)}">${esc(topChName)}</div><div class="stat-label">累计失分最多专题</div></div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">题型分布与失误归因</div>
+        <div style="font-size:13.5px;line-height:1.7;">
+          单选题 <strong>${res.typeCounts.single || 0}</strong> 题 ｜ 多选题 <strong>${res.typeCounts.multiple || 0}</strong> 题 ｜ 案例题 <strong>${res.typeCounts.case || 0}</strong> 题。<br>
+          ${multiSummary}
+        </div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">章节 / 专题薄弱度排行</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">${chListHtml}</div>
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">高频踩坑考点标签（点击筛选刷题）</div>
+        ${kwHtml}
+      </div>
+
+      <div class="case-box">
+        <div class="case-box-title">反复踩坑档案（累计做错 ≥ 2 次）</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">${stubbornHtml}</div>
+      </div>
+    `;
+
+    bindDiagTabEvents(body);
+
+    document.getElementById('jumpToSaveReportBtn')?.addEventListener('click', () => {
+      ui.diagMode = 'reports';
+      openDiagModal();
+    });
+
+    body.querySelectorAll('[data-drill-chapter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal('diagModal');
+        ui.scope = 'wrong'; ui.mode = 'practice'; ui.typeFilter = 'all';
+        ui.wrongChapterFilter = btn.dataset.drillChapter; ui.wrongKeywordFilter = '';
+        ui.currentIndex = 0; ui.tempSelectionQId = null;
+        renderSidebar(); renderWorkspace();
+      });
+    });
+
+    body.querySelectorAll('[data-drill-hist-chapter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal('diagModal');
+        ui.scope = 'chapter:' + btn.dataset.drillHistChapter;
+        ui.mode = 'practice'; ui.typeFilter = 'all';
+        ui.onlyHistWrong = true; ui.normalSort = 'freq';
+        ui.currentIndex = 0; ui.tempSelectionQId = null;
+        renderSidebar(); renderWorkspace();
+      });
+    });
+
+    body.querySelectorAll('[data-drill-kw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal('diagModal');
+        ui.scope = 'wrong'; ui.mode = 'practice'; ui.typeFilter = 'all';
+        ui.wrongKeywordFilter = btn.dataset.drillKw; ui.wrongChapterFilter = '';
+        ui.currentIndex = 0; ui.tempSelectionQId = null;
+        renderSidebar(); renderWorkspace();
+      });
+    });
+
+    body.querySelectorAll('[data-jump-wrong-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.jumpWrongId;
+        closeModal('diagModal');
+        ui.scope = 'wrong'; ui.mode = 'practice'; ui.typeFilter = 'all';
+        ui.wrongChapterFilter = ''; ui.wrongKeywordFilter = '';
+        const list = getFilteredQuestions();
+        const foundIdx = list.findIndex(item => item.id === targetId);
+        ui.currentIndex = foundIdx >= 0 ? foundIdx : 0; ui.tempSelectionQId = null;
+        renderSidebar(); renderWorkspace();
+      });
+    });
+
+    body.querySelectorAll('[data-readd-stubborn-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.readdStubbornId;
+        if (!state.wrongIds.includes(targetId)) state.wrongIds.push(targetId);
+        if (state.wrongStats[targetId]) state.wrongStats[targetId].streak = 0;
+        saveState();
+        closeModal('diagModal');
+        ui.scope = 'wrong'; ui.mode = 'practice'; ui.typeFilter = 'all';
+        ui.wrongChapterFilter = ''; ui.wrongKeywordFilter = '';
+        const list = getFilteredQuestions();
+        const foundIdx = list.findIndex(item => item.id === targetId);
+        ui.currentIndex = foundIdx >= 0 ? foundIdx : 0; ui.tempSelectionQId = null;
+        renderSidebar(); renderWorkspace();
+        showToast('已重新放回错题本，开始重练！');
+      });
+    });
+
+    document.getElementById('copyAiPackBtn')?.addEventListener('click', () => {
+      const scopeVal = document.getElementById('aiPackScopeSelect').value;
+      let targetList = res.targetQuestions;
+      if (scopeVal !== 'all') targetList = targetList.filter(q => (q.chapter || '未分类题库') === scopeVal);
+      targetList = [...targetList].sort((a, b) => (state.wrongStats[b.id]?.count || 1) - (state.wrongStats[a.id]?.count || 1));
+      const sliced = targetList.slice(0, 45);
+
+      const lines = [
+        `这是我在建造师备考刷题平台导出的错题累计档案（共 ${sliced.length} 道错题，含永久累计错次统计）。`,
+        `请你作为建造师金牌讲师，帮我做一份深度的【薄弱知识诊断与提分总结报告】：`,
+        `1. 【核心薄弱点归纳】：按知识模块和累计错误次数梳理我最容易丢分的考点，指出根本原因；`,
+        `2. 【易混淆概念对比表】：把命题人常用来设坑的相似概念、数字期限/参数整理成 Markdown 对比表格；`,
+        `3. 【高频记忆口诀与避坑指南】：提炼简明好记的口诀或判题技巧；`,
+        `4. 【下一步冲刺建议】：给出针对性的复习顺序与练习建议。`,
+        `\n================ 错题明细 ================`
+      ];
+
+      sliced.forEach((q, idx) => {
+        const st = state.wrongStats[q.id] || { count: 1, lastWrongAns: [] };
+        const userWrongStr = (st.lastWrongAns && st.lastWrongAns.length) ? st.lastWrongAns.join('、') : '未记录/案例默写不足';
+        lines.push(`\n【错题 ${idx + 1}】（专题：${q.chapter || '未分类'}｜累计做错 ${st.count} 次）`);
+        lines.push(`题干：${q.question}`);
+        if (q.options && q.options.length) lines.push(`选项：${q.options.join('  ')}`);
+        lines.push(`我的错选：${userWrongStr} ｜ 正确答案：${(q.answer || []).join('、')}`);
+        lines.push(`解析：${q.analysis || '无'}`);
+      });
+
+      copyTextToClipboard(lines.join('\n')).then(() => {
+        showToast(`已复制 ${sliced.length} 道错题复盘包！发送给 AI 后可将结果粘贴回“AI诊断报告档案”`);
+      }).catch(() => showToast('复制失败，请检查浏览器剪贴板权限'));
+    });
+
+    openModal('diagModal');
+  }
+
+  function bindDiagTabEvents(container) {
+    container.querySelectorAll('[data-diag-mode]').forEach(btn => {
+      btn.addEventListener('click', () => { ui.diagMode = btn.dataset.diagMode; openDiagModal(); });
+    });
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { const ok = document.execCommand('copy'); document.body.removeChild(ta); ok ? resolve() : reject(); }
+      catch (e) { document.body.removeChild(ta); reject(e); }
+    });
+  }
+
+  /* ================= 模拟考试 ================= */
+  function renderExamWorkspace() {
+    const container = document.getElementById('workspace');
+    const exam = ui.exam;
+
+    if (!exam.active && !exam.finished) {
+      const chOptions = getChapterTree().allLeaves.map(c => `<option value="chapter:${esc(c.name)}">${esc(c.name)}（${c.total}题）</option>`).join('');
+      container.innerHTML = `
+        <div class="card">
+          <div class="exam-setup">
+            <h2 style="margin:0 0 6px;font-size:18px;">模拟考试设置</h2>
+            <p style="margin:0 0 18px;font-size:13px;color:var(--text-muted);">
+              评分规则：单选 1 分；多选 2 分（错选 0 分，少选每对 1 个得 0.5 分）；案例题 5 分（按关键词自动估分）。
+            </p>
+            <div class="form-row">
+              <label>抽题范围</label>
+              <select class="form-control" id="examScopeSelect">
+                <option value="all">全部题库（共 ${state.questions.length} 题）</option>
+                <option value="wrong">仅从当前错题本抽题（共 ${state.wrongIds.length} 题）</option>
+                <option value="hist_wrong">从所有曾做错过的题抽题（含已移出 · 共 ${getHistoryWrongCount()} 题）</option>
+                <option value="favorite">仅从收藏夹抽题（共 ${state.favoriteIds.length} 题）</option>
+                ${chOptions}
+              </select>
+            </div>
+            <div class="form-row">
+              <label>抽取题数</label>
+              <input type="number" class="form-control" id="examCountInput" min="1" max="200" value="${Math.min(20, Math.max(1, state.questions.length))}">
+            </div>
+            <div class="form-row">
+              <label>考试时长（分钟）</label>
+              <input type="number" class="form-control" id="examMinInput" min="1" max="240" value="30">
+            </div>
+            <button class="btn btn-primary" id="startExamBtn" style="width:100%;padding:11px;font-size:15px;">开始模拟考试</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('startExamBtn').addEventListener('click', startMockExam);
+      return;
+    }
+
+    if (exam.active) {
+      const q = exam.questions[exam.index];
+      const ansObj = exam.answers[q.id] || { selected: [], caseText: '' };
+      const typeMap = { single: '单选题（1分）', multiple: '多选题（2分）', case: '案例分析（5分）' };
+      const answeredCount = exam.questions.filter(item => {
+        const a = exam.answers[item.id];
+        return a && ((a.selected && a.selected.length > 0) || (a.caseText && a.caseText.trim().length > 0));
+      }).length;
+      document.getElementById('examProgressText').textContent = `已答 ${answeredCount} / ${exam.questions.length}`;
+
+      const bodyHtml = q.type === 'case'
+        ? `<div class="case-area"><textarea class="case-textarea" id="examCaseInput" placeholder="请输入你的案例解答要点...">${esc(ansObj.caseText || '')}</textarea></div>`
+        : `<div class="options-list">` + (q.options || []).map((opt, idx) => {
+            const key = getOptionKey(opt, idx), text = getOptionText(opt);
+            const selected = (ansObj.selected || []).includes(key);
+            return `<div class="option-item ${selected ? 'selected' : ''}" data-opt-key="${key}"><span class="option-key">${key}</span><span class="option-text">${esc(text)}</span></div>`;
+          }).join('') + `</div>`;
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="q-meta">
+            <div class="q-meta-left">
+              <span class="q-index">第 ${exam.index + 1} / ${exam.questions.length} 题</span>
+              <span class="type-tag ${q.type}">${typeMap[q.type]}</span>
+              <span class="chapter-tag">${esc(q.chapter || '未分类')}</span>
+            </div>
+          </div>
+          <div class="q-stem">${esc(q.question)}</div>
+          ${bodyHtml}
+          <div class="action-bar">
+            <div class="action-group">
+              <button class="btn" id="examPrevBtn" ${exam.index === 0 ? 'disabled' : ''}>← 上一题</button>
+              <button class="btn btn-primary" id="examNextBtn" ${exam.index === exam.questions.length - 1 ? 'disabled' : ''}>下一题 →</button>
+            </div>
+            <button class="btn btn-success" id="examSubmitInlineBtn">交卷算分</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.option-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.optKey;
+          if (!exam.answers[q.id]) exam.answers[q.id] = { selected: [], caseText: '' };
+          if (q.type === 'single') exam.answers[q.id].selected = [key];
+          else {
+            const arr = exam.answers[q.id].selected;
+            const i = arr.indexOf(key);
+            if (i >= 0) arr.splice(i, 1); else arr.push(key);
+          }
+          renderExamWorkspace();
+        });
+      });
+      const caseEl = document.getElementById('examCaseInput');
+      if (caseEl) caseEl.addEventListener('input', e => {
+        if (!exam.answers[q.id]) exam.answers[q.id] = { selected: [], caseText: '' };
+        exam.answers[q.id].caseText = e.target.value;
+      });
+      document.getElementById('examPrevBtn')?.addEventListener('click', () => { exam.index--; renderExamWorkspace(); });
+      document.getElementById('examNextBtn')?.addEventListener('click', () => { exam.index++; renderExamWorkspace(); });
+      document.getElementById('examSubmitInlineBtn')?.addEventListener('click', () => finishMockExam(false));
+      return;
+    }
+
+    const info = exam.scoreInfo;
+    const reviewHtml = exam.questions.map((q, i) => {
+      const detail = info.details[i];
+      const badgeCls = detail.fullRight ? 'ok' : (detail.earned > 0 ? 'info' : 'err');
+      const badgeText = detail.fullRight ? `满分 +${detail.earned}` : (detail.earned > 0 ? `部分得分 +${detail.earned}/${detail.max}` : `0 / ${detail.max}分`);
+      const ansDisplay = q.type === 'case'
+        ? (q.answer || []).map((p, idx) => `<div><strong>点${idx + 1}：</strong>${esc(p)}</div>`).join('')
+        : `正确答案：<strong>${esc((q.answer || []).join('、'))}</strong> ｜ 你的答案：<strong>${esc(detail.userDisplay || '未答')}</strong>`;
+      return `
+        <div class="case-box" style="margin-bottom:12px;">
+          <div class="case-box-title">
+            <span>第 ${i + 1} 题 · ${esc(q.chapter || '')}</span>
+            <span class="result-pill ${badgeCls}">${badgeText}</span>
+          </div>
+          <div style="font-weight:500;margin-bottom:8px;white-space:pre-wrap;">${esc(q.question)}</div>
+          ${q.type === 'case' ? `<div style="font-size:13px;color:var(--text-muted);margin-bottom:6px;">你的作答：${esc(detail.userDisplay || '未填写')}</div>` : ''}
+          <div style="font-size:13.5px;margin-bottom:8px;">${ansDisplay}</div>
+          <div style="font-size:13px;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:8px;white-space:pre-wrap;">${highlightAnalysis(q.analysis)}</div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;font-size:19px;">模拟考试成绩单</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-warning" id="examDiagBtn">📊 查看薄弱点分析</button>
+            <button class="btn btn-primary" id="newExamBtn">再来一套模拟卷</button>
+            <button class="btn" id="goWrongFromExamBtn">去盲刷错题本</button>
+          </div>
+        </div>
+        <div class="score-summary">
+          <div class="stat-card"><div class="stat-val">${info.totalEarned} / ${info.totalMax}</div><div class="stat-label">最终得分</div></div>
+          <div class="stat-card"><div class="stat-val">${info.rate}%</div><div class="stat-label">得分率</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--success)">${info.rightCount}</div><div class="stat-label">完全答对</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--danger)">${info.wrongCount}</div><div class="stat-label">错题已累计</div></div>
+        </div>
+        <h3 style="font-size:15px;margin:18px 0 10px;">试卷解析回顾</h3>
+        ${reviewHtml}
+      </div>
+    `;
+    document.getElementById('examDiagBtn').addEventListener('click', openDiagModal);
+    document.getElementById('newExamBtn').addEventListener('click', () => { ui.exam.finished = false; renderExamWorkspace(); });
+    document.getElementById('goWrongFromExamBtn').addEventListener('click', () => {
+      ui.exam.finished = false; ui.mode = 'practice'; ui.scope = 'wrong'; ui.currentIndex = 0;
+      renderSidebar(); renderWorkspace();
+    });
+  }
+
+  function startMockExam() {
+    const scope = document.getElementById('examScopeSelect').value;
+    const count = parseInt(document.getElementById('examCountInput').value, 10) || 10;
+    const mins = parseInt(document.getElementById('examMinInput').value, 10) || 30;
+    let pool = state.questions;
+    if (scope === 'wrong') { const s = new Set(state.wrongIds); pool = pool.filter(q => s.has(q.id)); }
+    else if (scope === 'hist_wrong') pool = pool.filter(q => (state.wrongStats[q.id]?.count || 0) > 0);
+    else if (scope === 'favorite') { const s = new Set(state.favoriteIds); pool = pool.filter(q => s.has(q.id)); }
+    else if (scope.startsWith('chapter:')) { const ch = scope.slice(8); pool = pool.filter(q => (q.chapter || '未分类题库') === ch); }
+    if (!pool.length) { showToast('所选范围内没有可用题目'); return; }
+
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    clearInterval(ui.exam.timerId);
+    ui.exam = { active: true, finished: false, questions: shuffled.slice(0, Math.min(count, shuffled.length)), answers: {}, index: 0, remainSec: mins * 60, timerId: null, scoreInfo: null };
+    updateExamTimerDisplay();
+    ui.exam.timerId = setInterval(() => {
+      ui.exam.remainSec--;
+      updateExamTimerDisplay();
+      if (ui.exam.remainSec <= 0) finishMockExam(true);
+    }, 1000);
+    renderWorkspace();
+  }
+
+  function updateExamTimerDisplay() {
+    const sec = Math.max(0, ui.exam.remainSec);
+    document.getElementById('examTimer').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function finishMockExam(isTimeout) {
+    if (!isTimeout && !confirm('确定要交卷并计算成绩吗？')) return;
+    clearInterval(ui.exam.timerId);
+    ui.exam.active = false; ui.exam.finished = true;
+    let totalEarned = 0, totalMax = 0, rightCount = 0, wrongCount = 0;
+    const details = [];
+
+    ui.exam.questions.forEach(q => {
+      const ansObj = ui.exam.answers[q.id] || { selected: [], caseText: '' };
+      const correctAns = (q.answer || []).map(a => String(a).trim().toUpperCase());
+      let earned = 0, max = 1, fullRight = false, userDisplay = '';
+
+      if (q.type === 'single') {
+        max = 1; userDisplay = (ansObj.selected || []).join('、');
+        if (arraysEqual(ansObj.selected || [], correctAns)) { earned = 1; fullRight = true; }
+      } else if (q.type === 'multiple') {
+        max = 2;
+        const sel = (ansObj.selected || []).map(x => x.toUpperCase()).sort();
+        userDisplay = sel.join('、');
+        if (sel.length > 0 && !sel.some(x => !correctAns.includes(x))) {
+          if (sel.length === correctAns.length) { earned = 2; fullRight = true; }
+          else earned = sel.length * 0.5;
+        }
+      } else {
+        max = 5; userDisplay = (ansObj.caseText || '').trim();
+        const pts = q.answer || [];
+        if (pts.length > 0 && userDisplay) {
+          let hits = 0;
+          pts.forEach(pt => { if (checkCasePointHit(userDisplay, pt)) hits++; });
+          earned = Math.round((hits / pts.length) * max * 2) / 2;
+          fullRight = hits === pts.length;
+        }
+      }
+      totalEarned += earned; totalMax += max;
+      if (fullRight) rightCount++;
+      else { wrongCount++; recordMistake(q, ansObj.selected || []); }
+      details.push({ earned, max, fullRight, userDisplay });
+    });
+
+    ui.exam.scoreInfo = {
+      totalEarned: Number(totalEarned.toFixed(1)), totalMax,
+      rate: totalMax ? Math.round((totalEarned / totalMax) * 100) : 0,
+      rightCount, wrongCount, details
+    };
+    saveState(); renderSidebar(); renderWorkspace();
+    showToast(isTimeout ? '时间到，已自动交卷！' : '交卷成功，错题已累计记入错题档案');
+  }
+
+  /* ================= 答题卡 ================= */
+  function openAnswerSheet() {
+    const grid = document.getElementById('sheetGrid');
+    const title = document.getElementById('sheetModalTitle');
+    if (ui.mode === 'exam' && ui.exam.active) {
+      title.textContent = `模拟考试答题卡（共 ${ui.exam.questions.length} 题）`;
+      grid.innerHTML = ui.exam.questions.map((q, idx) => {
+        const a = ui.exam.answers[q.id];
+        const answered = a && ((a.selected && a.selected.length) || (a.caseText && a.caseText.trim()));
+        return `<div class="sheet-cell ${idx === ui.exam.index ? 'current' : ''} ${answered ? 'done-answered' : ''}" data-jump="${idx}">${idx + 1}</div>`;
+      }).join('');
+    } else {
+      const list = getFilteredQuestions();
+      const isWrongScope = ui.scope === 'wrong';
+      title.textContent = `答题卡（共 ${list.length} 题）`;
+      const favSet = new Set(state.favoriteIds);
+      grid.innerHTML = list.map((q, idx) => {
+        const rec = isWrongScope ? ui.wrongSessionRecords[q.id] : state.records[q.id];
+        let statusCls = rec && rec.isCorrect === true ? 'done-ok' : (rec && rec.isCorrect === false ? 'done-err' : '');
+        return `<div class="sheet-cell ${idx === ui.currentIndex ? 'current' : ''} ${statusCls}" data-jump="${idx}">${idx + 1}${favSet.has(q.id) ? '<span class="fav-dot">★</span>' : ''}</div>`;
+      }).join('');
+    }
+    grid.querySelectorAll('.sheet-cell').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.jump, 10);
+        closeModal('sheetModal');
+        if (ui.mode === 'exam' && ui.exam.active) { ui.exam.index = idx; renderExamWorkspace(); }
+        else goQuestion(idx);
+      });
+    });
+    openModal('sheetModal');
+  }
+
+  /* ================= 题库批量导入、粘贴导入 & 智能自动归类排序 ================= */
+  function ingestQuestionObjects(rawArray, fallbackChapter = '未分类题库') {
+    const idMap = new Map(state.questions.map((q, i) => [q.id, i]));
+    let added = 0, updated = 0;
+
+    rawArray.forEach((raw, idx) => {
+      if (!raw || !raw.question) return;
+      const id = String(raw.id || `${fallbackChapter}_${idx}_${Date.now()}`);
+      const type = ['single', 'multiple', 'case'].includes(raw.type) ? raw.type : 'single';
+      const normalized = {
+        id,
+        chapter: String(raw.chapter || fallbackChapter).trim() || '未分类题库',
+        type,
+        question: String(raw.question),
+        options: Array.isArray(raw.options) ? raw.options.map(String) : [],
+        answer: Array.isArray(raw.answer) ? raw.answer.map(String) : (raw.answer ? [String(raw.answer)] : []),
+        analysis: String(raw.analysis || '')
+      };
+      if (idMap.has(id)) {
+        state.questions[idMap.get(id)] = normalized;
+        updated++;
+      } else {
+        idMap.set(id, state.questions.length);
+        state.questions.push(normalized);
+        added++;
+      }
+    });
+
+    // 每次导入后自动按“章节名称 -> 题型(单选→多选→案例) -> 题号数字”智能归类排序
+    state.questions = autoSortQuestions(state.questions);
+    return { added, updated };
+  }
+
+  async function handleFileImport(files) {
+    if (!files || !files.length) return;
+    let totalAdded = 0, totalUpdated = 0;
+    const failedFiles = [];
+
+    for (const file of files) {
+      try {
+        const text = await file.text();
+        let data = JSON.parse(text);
+        if (data && data._type === BACKUP_SIGNATURE && data.data) {
+          showToast('检测到这是完整备份文件，请点击“📂 恢复备份”进行还原！');
+          return;
+        }
+        if (!Array.isArray(data)) data = [data];
+        const fallback = file.name.replace(/\.json$/i, '') || '未分类题库';
+        const res = ingestQuestionObjects(data, fallback);
+        totalAdded += res.added;
+        totalUpdated += res.updated;
+      } catch (err) {
+        failedFiles.push(file.name);
+      }
+    }
+
+    saveState();
+    renderSidebar();
+    renderWorkspace();
+    showToast(failedFiles.length
+      ? `导入并排序完成：新增 ${totalAdded} 题，更新 ${totalUpdated} 题；失败：${failedFiles.join(', ')}`
+      : `成功导入 ${files.length} 个文件（已自动归类排序）：新增 ${totalAdded} 题，更新 ${totalUpdated} 题`);
+  }
+
+  function exportFullBackup() {
+    const payload = buildSyncPayload();
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadJson(`备考刷题完整备份_${stamp}_${state.questions.length}题.json`, payload);
+    showToast('完整备份已导出下载（含永久错题累计与 AI 报告）！');
+  }
+
+  async function importFullBackup(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) {
+        showToast('这是普通题库文件，请点击顶部“＋ 导入题库”进行导入！');
+        return;
+      }
+      const d = (parsed && parsed._type === BACKUP_SIGNATURE && parsed.data) ? parsed.data : parsed;
+      if (!d || !Array.isArray(d.questions)) {
+        showToast('无效的备份文件格式，请选择通过“导出完整备份”生成的文件');
+        return;
+      }
+      if (!confirm(`检测到完整备份（共 ${d.questions.length} 题），恢复将覆盖当前浏览器的数据，确定继续吗？`)) return;
+
+      applyImportedData(d);
+      saveState();
+      applyTheme();
+      ui.scope = 'all'; ui.mode = 'practice'; ui.typeFilter = 'all';
+      ui.onlyHistWrong = false; ui.normalSort = 'default';
+      ui.wrongSessionRecords = {}; ui.pendingRemoveIds.clear();
+      ui.currentIndex = state.lastPos[getScopeKey()] || 0;
+      ui.tempSelectionQId = null;
+      closeModal('settingsModal'); closeMobileSidebar();
+      renderSidebar(); renderWorkspace();
+      showToast(`备份恢复成功！已还原 ${state.questions.length} 道题目及全部记录`);
+    } catch (e) {
+      showToast('备份文件解析失败，请确认文件未损坏');
+    }
+  }
+
+  function downloadJson(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  window.openModal = id => document.getElementById(id).classList.add('open');
+  window.closeModal = id => document.getElementById(id).classList.remove('open');
+  const closeMobileSidebar = () => {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('open');
+  };
+
+  function initEvents() {
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarBackdrop').classList.toggle('open');
+    });
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async e => { await handleFileImport(e.target.files); e.target.value = ''; });
+
+    // 粘贴 JSON 导入
+    document.getElementById('pasteImportBtn').addEventListener('click', () => {
+      document.getElementById('pasteJsonArea').value = '';
+      openModal('pasteModal');
+    });
+    document.getElementById('confirmPasteImportBtn').addEventListener('click', () => {
+      const rawText = (document.getElementById('pasteJsonArea').value || '').trim();
+      if (!rawText) { showToast('请先粘贴 JSON 内容'); return; }
+      try {
+        // 自动剥离可能误复制的 ```json ... ``` 代码块标记
+        const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        let data = JSON.parse(cleaned);
+        if (!Array.isArray(data)) data = [data];
+        const res = ingestQuestionObjects(data, '粘贴导入题库');
+        saveState();
+        renderSidebar();
+        renderWorkspace();
+        closeModal('pasteModal');
+        showToast(`导入并智能排序完成：新增 ${res.added} 题，更新 ${res.updated} 题`);
+      } catch (e) {
+        showToast('JSON 格式解析失败，请检查括号与逗号是否完整');
+      }
+    });
+
+    // 拖拽多个 JSON 文件直接导入
+    let dragCounter = 0;
+    const dropOverlay = document.getElementById('dropOverlay');
+    window.addEventListener('dragenter', e => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+        dragCounter++;
+        dropOverlay.classList.add('show');
+      }
+    });
+    window.addEventListener('dragleave', () => {
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) dropOverlay.classList.remove('show');
+    });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', async e => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropOverlay.classList.remove('show');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        await handleFileImport(e.dataTransfer.files);
+      }
+    });
+
+    // 云同步与备份
+    document.getElementById('cloudSyncBtn').addEventListener('click', openCloudModal);
+    document.getElementById('sideCloudSyncBtn').addEventListener('click', () => { closeMobileSidebar(); openCloudModal(); });
+
+    const backupInput = document.getElementById('backupInput');
+    const triggerRestore = () => backupInput.click();
+    document.getElementById('sideExportBackupBtn').addEventListener('click', exportFullBackup);
+    document.getElementById('exportFullBackupBtn').addEventListener('click', exportFullBackup);
+    document.getElementById('sideImportBackupBtn').addEventListener('click', triggerRestore);
+    document.getElementById('importFullBackupBtn').addEventListener('click', triggerRestore);
+    backupInput.addEventListener('change', async e => { await importFullBackup(e.target.files[0]); e.target.value = ''; });
+
+    document.getElementById('stealthBtn').addEventListener('click', () => {
+      const order = ['default', 'stealth', 'dark'];
+      state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+      saveState(); applyTheme();
+    });
+    document.getElementById('settingsBtn').addEventListener('click', () => { renderSidebar(); openModal('settingsModal'); });
+    document.getElementById('sheetBtn').addEventListener('click', openAnswerSheet);
+    document.getElementById('examSheetBtn').addEventListener('click', openAnswerSheet);
+    document.getElementById('finishExamBtn').addEventListener('click', () => finishMockExam(false));
+    document.getElementById('abortExamBtn').addEventListener('click', () => {
+      if (!confirm('确定退出当前模拟考试？进度将不会保存。')) return;
+      clearInterval(ui.exam.timerId); ui.exam.active = false; ui.exam.finished = false; renderWorkspace();
+    });
+
+    document.getElementById('histWrongPill').addEventListener('click', () => {
+      ui.onlyHistWrong = !ui.onlyHistWrong; ui.currentIndex = 0; ui.tempSelectionQId = null; renderWorkspace();
+    });
+    document.getElementById('normalSortSelect').addEventListener('change', e => {
+      ui.normalSort = e.target.value; ui.currentIndex = 0; ui.tempSelectionQId = null; renderWorkspace();
+    });
+
+    document.getElementById('wrongRemoveRuleSelect').addEventListener('change', e => {
+      state.wrongRemoveRule = parseInt(e.target.value, 10) === 2 ? 2 : 1;
+      saveState();
+      showToast(state.wrongRemoveRule === 1 ? '已设为：盲刷答对 1 次自动移出' : '已设为：连续答对 2 次移出');
+    });
+    document.getElementById('wrongSortSelect').addEventListener('change', e => {
+      flushPendingRemovals(); ui.wrongSort = e.target.value; ui.currentIndex = 0; ui.tempSelectionQId = null; renderWorkspace();
+    });
+    document.getElementById('wrongSubFilterWrap').addEventListener('click', e => {
+      const btn = e.target.closest('[data-clear-wrong-filter]');
+      if (!btn) return;
+      flushPendingRemovals();
+      if (btn.dataset.clearWrongFilter === 'chapter') ui.wrongChapterFilter = '';
+      if (btn.dataset.clearWrongFilter === 'keyword') ui.wrongKeywordFilter = '';
+      ui.currentIndex = 0; ui.tempSelectionQId = null; renderWorkspace();
+    });
+    document.getElementById('openDiagBtn').addEventListener('click', openDiagModal);
+
+    // 侧边栏章节折叠全部/展开全部
+    document.getElementById('toggleAllChaptersBtn').addEventListener('click', () => {
+      const tree = getChapterTree();
+      if (tree.groups.length > 0) {
+        const shouldCollapse = !tree.groups.every(g => state.collapsedGroups[g.parent]);
+        tree.groups.forEach(g => { state.collapsedGroups[g.parent] = shouldCollapse; });
+        state.allChaptersCollapsed = shouldCollapse;
+      } else {
+        state.allChaptersCollapsed = !state.allChaptersCollapsed;
+      }
+      saveState(true);
+      renderSidebar();
+    });
+
+    // 侧边栏点击（含文件夹折叠箭头、删除章节组、选择章节）
+    document.getElementById('sidebar').addEventListener('click', e => {
+      if (e.target.closest('#sideDiagBtn')) {
+        closeMobileSidebar(); openDiagModal(); return;
+      }
+
+      const toggleArrow = e.target.closest('[data-toggle-group]');
+      if (toggleArrow) {
+        e.stopPropagation();
+        const grp = toggleArrow.dataset.toggleGroup;
+        state.collapsedGroups[grp] = !state.collapsedGroups[grp];
+        saveState(true);
+        renderSidebar();
+        return;
+      }
+
+      const delGroupBtn = e.target.closest('[data-del-group]');
+      if (delGroupBtn) {
+        e.stopPropagation();
+        const grp = delGroupBtn.dataset.delGroup;
+        if (!confirm(`确定删除整个章节组“${grp}”下的所有子章节和题目吗？`)) return;
+        const removed = new Set(state.questions.filter(q => parseChapterHierarchy(q.chapter || '未分类题库').parent === grp).map(q => q.id));
+        state.questions = state.questions.filter(q => !removed.has(q.id));
+        state.wrongIds = state.wrongIds.filter(id => !removed.has(id));
+        state.favoriteIds = state.favoriteIds.filter(id => !removed.has(id));
+        removed.forEach(id => { delete state.records[id]; delete state.wrongStats[id]; ui.pendingRemoveIds.delete(id); });
+        if (ui.scope === 'group:' + grp || ui.scope.startsWith('chapter:' + grp)) ui.scope = 'all';
+        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除章节组：${grp}`);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del-chapter]');
+      if (delBtn) {
+        e.stopPropagation();
+        const ch = delBtn.dataset.delChapter;
+        if (!confirm(`确定删除分类“${ch}”下的所有题目吗？`)) return;
+        const removed = new Set(state.questions.filter(q => (q.chapter || '未分类题库') === ch).map(q => q.id));
+        state.questions = state.questions.filter(q => !removed.has(q.id));
+        state.wrongIds = state.wrongIds.filter(id => !removed.has(id));
+        state.favoriteIds = state.favoriteIds.filter(id => !removed.has(id));
+        removed.forEach(id => { delete state.records[id]; delete state.wrongStats[id]; ui.pendingRemoveIds.delete(id); });
+        if (ui.scope === 'chapter:' + ch) ui.scope = 'all';
+        saveState(); renderSidebar(); renderWorkspace(); showToast(`已删除分类：${ch}`);
+        return;
+      }
+
+      const navItem = e.target.closest('[data-scope]');
+      if (navItem) {
+        if (ui.mode === 'exam' && ui.exam.active) { showToast('请先完成或退出当前模拟考试'); return; }
+        flushPendingRemovals();
+        ui.scope = navItem.dataset.scope;
+        if (ui.mode === 'exam') ui.mode = 'practice';
+        if (ui.scope === 'wrong') {
+          ui.wrongSessionRecords = {}; ui.wrongChapterFilter = ''; ui.wrongKeywordFilter = '';
+          ui.onlyHistWrong = false; ui.currentIndex = 0;
+        } else {
+          ui.currentIndex = state.lastPos[getScopeKey()] || 0;
+        }
+        ui.tempSelectionQId = null;
+        closeMobileSidebar(); renderSidebar(); renderWorkspace();
+      }
+    });
+
+    document.getElementById('modeTabs').addEventListener('click', e => {
+      const tab = e.target.closest('.mode-tab');
+      if (!tab) return;
+      if (ui.mode === 'exam' && ui.exam.active && tab.dataset.mode !== 'exam') {
+        if (!confirm('当前正在模拟考试中，切换模式将退出考试，是否继续？')) return;
+        clearInterval(ui.exam.timerId); ui.exam.active = false; ui.exam.finished = false;
+      }
+      flushPendingRemovals(); ui.mode = tab.dataset.mode; renderWorkspace();
+    });
+
+    document.getElementById('typeFilters').addEventListener('click', e => {
+      const pill = e.target.closest('.pill[data-type]');
+      if (!pill) return;
+      flushPendingRemovals();
+      ui.typeFilter = pill.dataset.type;
+      ui.currentIndex = ui.scope === 'wrong' ? 0 : (state.lastPos[getScopeKey()] || 0);
+      ui.tempSelectionQId = null; renderWorkspace();
+    });
+
+    document.getElementById('manualSortBtn').addEventListener('click', () => {
+      state.questions = autoSortQuestions(state.questions);
+      saveState(); renderSidebar(); renderWorkspace();
+      closeModal('settingsModal');
+      showToast('已按“章节顺序 → 题型 → 题号”重新智能归类排序！');
+    });
+    document.getElementById('downloadTemplateBtn').addEventListener('click', () => downloadJson('建造师题库标准模板.json', SAMPLE_QUESTIONS));
+    document.getElementById('exportAllBtn').addEventListener('click', () => downloadJson(`题库题目导出_${new Date().toISOString().slice(0,10)}.json`, state.questions));
+    document.getElementById('exportWrongBtn').addEventListener('click', () => {
+      flushPendingRemovals();
+      const s = new Set(state.wrongIds);
+      const list = state.questions.filter(q => s.has(q.id));
+      if (!list.length) return showToast('当前错题本为空');
+      downloadJson(`当前错题本导出_${new Date().toISOString().slice(0,10)}.json`, list);
+    });
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      if (!confirm('确定清空日常刷题作答进度？（题库、错题本、永久错题累计次数和收藏均保留）')) return;
+      state.records = {}; state.lastPos = {}; ui.wrongSessionRecords = {}; ui.currentIndex = 0;
+      saveState(); renderSidebar(); renderWorkspace(); closeModal('settingsModal'); showToast('刷题进度已清空');
+    });
+    document.getElementById('resetWrongStatsBtn').addEventListener('click', () => {
+      if (!confirm('确定清零所有题目的“永久累计做错次数”统计吗？')) return;
+      state.wrongStats = {};
+      state.wrongIds.forEach(id => { state.wrongStats[id] = { count: 1, streak: 0, lastWrongAns: [], missType: null }; });
+      saveState(); renderSidebar(); renderWorkspace(); closeModal('settingsModal'); showToast('累计错题次数统计已重置');
+    });
+    document.getElementById('loadSampleBtn').addEventListener('click', () => {
+      const res = ingestQuestionObjects(JSON.parse(JSON.stringify(SAMPLE_QUESTIONS)), '内置样题');
+      saveState(); renderSidebar(); renderWorkspace(); closeModal('settingsModal');
+      showToast(res.added ? `已载入 ${res.added} 道内置样题` : '内置样题已存在');
+    });
+    document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+      if (!confirm('确定清空全部本地题库、错题本、永久错次统计、AI报告、收藏和进度？')) return;
+      state.questions = []; state.records = {}; state.wrongIds = []; state.wrongStats = {};
+      state.favoriteIds = []; state.aiReports = []; state.lastPos = {};
+      ui.wrongSessionRecords = {}; ui.pendingRemoveIds.clear(); ui.scope = 'all'; ui.onlyHistWrong = false; ui.currentIndex = 0;
+      saveState(); renderSidebar(); renderWorkspace(); closeModal('settingsModal'); showToast('已清空全部本地数据');
+    });
+
+    document.querySelectorAll('.modal-mask').forEach(mask => {
+      mask.addEventListener('click', e => { if (e.target === mask) mask.classList.remove('open'); });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const openEl = document.querySelector('.modal-mask.open');
+        if (openEl) openEl.classList.remove('open');
+        else { state.theme = state.theme === 'stealth' ? 'default' : 'stealth'; saveState(true); applyTheme(); }
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || document.querySelector('.modal-mask.open')) return;
+      if (ui.mode === 'exam' && ui.exam.active) {
+        if (e.key === 'ArrowLeft' && ui.exam.index > 0) { ui.exam.index--; renderExamWorkspace(); }
+        if (e.key === 'ArrowRight' && ui.exam.index < ui.exam.questions.length - 1) { ui.exam.index++; renderExamWorkspace(); }
+        return;
+      }
+      if (ui.mode === 'exam') return;
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      const q = list[ui.currentIndex];
+      const isWrongScope = ui.scope === 'wrong';
+      const rec = isWrongScope ? ui.wrongSessionRecords[q.id] : state.records[q.id];
+      const isSubmitted = ui.mode === 'recite' || (rec && rec.isCorrect != null);
+
+      if (e.key === 'ArrowLeft') goQuestion(ui.currentIndex - 1);
+      else if (e.key === 'ArrowRight') {
+        if (ui.currentIndex === list.length - 1 && ui.pendingRemoveIds.has(q.id)) {
+          flushPendingRemovals(); renderWorkspace(); showToast('恭喜！该题已移出错题本');
+        } else goQuestion(ui.currentIndex + 1);
+      }
+      else if (e.key === 'Enter' && ui.mode === 'practice' && !isSubmitted) submitCurrentQuestion(q);
+      else if (!isSubmitted && q.type !== 'case') {
+        const keyMap = { '1':'A','2':'B','3':'C','4':'D','5':'E','a':'A','b':'B','c':'C','d':'D','e':'E' };
+        const mapped = keyMap[e.key.toLowerCase()];
+        if (mapped && (q.options || []).some((opt, idx) => getOptionKey(opt, idx) === mapped)) {
+          if (q.type === 'single') ui.tempSelection = [mapped];
+          else {
+            const idx = ui.tempSelection.indexOf(mapped);
+            if (idx >= 0) ui.tempSelection.splice(idx, 1); else ui.tempSelection.push(mapped);
+          }
+          renderWorkspace();
+        }
+      }
+    });
+  }
+
+  loadState();
+  applyTheme();
+  updateCloudDot();
+  initEvents();
+  ui.currentIndex = state.lastPos[getScopeKey()] || 0;
+  renderSidebar();
+  renderWorkspace();
+
+  // 若已配置云同步，打开页面时自动后台拉取最新云端进度与题库
+  if (state.cloudSync && state.cloudSync.token && state.cloudSync.gistId && state.cloudSync.autoSync) {
+    pullFromCloud(true);
+  }
+})();
+</script>
+</body>
+</html>
